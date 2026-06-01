@@ -3,8 +3,8 @@
 
 **Companion document to:** *Solid-State Marine Propulsion via Resonant Ionic Momentum Transfer (RIMT) — Technical Disclosure & Whitepaper*<br>
 **Author:** Gábor Szabó<br>
-**Date:** 2026-05-25<br>
-**Version:** 1.1<br>
+**Date:** 2026-06-02<br>
+**Version:** 1.2<br>
 **License:** CC BY-SA 4.0 International
 
 ---
@@ -61,7 +61,7 @@ The structured comparison below covers 15 categories. RIMT's strengths cluster a
 |---|---|---|
 | CAPEX, mid-range 20 m vessel | Engine alone $20k–$120k+ per unit, plus shaft, prop, gearbox, controls; installed package typically $50k–$120k [2]. | No verified BOM yet; whitepaper plausibility estimate $\mathcal{O}(10^5)$ USD at volume maturity (WP §6) is contingent on (i) sub-15 µm flexible-substrate lithography and (ii) large-area ALD reaching catalogue-marine readiness. First-of-kind prototype installations would be substantially higher. |
 | CAPEX scaling | Roughly linear with shaft power; gearbox and shaft costs scale faster than engine cost above 10 MW. | Roughly linear with wetted hull area, since the SSIH is a tiled architecture (WP §3.4). 30 cm × 30 cm tiles allow per-unit cost learning curves familiar from flexible electronics. |
-| OPEX (annual energy) | Marine diesel fuel cost dominates; biofouling adds up to 40 % overhead. Mid-range 20 m yacht at a representative 200 hrs/yr usage (typical for owner-operated mid-latitude recreational yachts; ranges from ~100 hrs/yr in cold-climate seasonal use to ~300 hrs/yr in chartered or year-round operation): typical $7k–$15k fuel + $5k–$15k servicing (rough order of magnitude; varies widely with cruise speed and bunker price). | Electrical energy at modelled tile-boundary η ≈ 83 % (full chain ≈ 80 %; WP §4.3 boundary); battery-electric or hybrid energy source. Annual energy cost depends on local electricity tariff and usage profile; at $0.20/kWh and the same 200 hrs/yr usage, on the order of $1k–$4k for the same hull. The OPEX gap widens with carbon pricing and bunker-fuel surcharges. |
+| OPEX (annual energy) | Marine diesel fuel cost dominates; biofouling adds up to 40 % overhead. Mid-range 20 m yacht at a representative 200 hrs/yr usage (typical for owner-operated mid-latitude recreational yachts; ranges from ~100 hrs/yr in cold-climate seasonal use to ~300 hrs/yr in chartered or year-round operation): typical $7k–$15k fuel + $5k–$15k servicing (rough order of magnitude; varies widely with cruise speed, vessel value, and bunker price). These ranges are consistent with published recreational-marine ownership-cost guides — which itemise annual fuel at roughly $2k–$10k for a mid-size powerboat and budget routine maintenance at on the order of 10 % of hull value, with per-engine servicing of $300–$1k [16] — scaled up for a 20 m twin-engine yacht; large- and luxury-segment guides run substantially higher [17]. | Electrical energy at modelled tile-boundary η ≈ 83 % (full chain ≈ 80 %; WP §4.3 boundary); battery-electric or hybrid energy source. Annual energy cost depends on local electricity tariff and usage profile; at $0.20/kWh and the same 200 hrs/yr usage, on the order of $1k–$4k for the same hull. The OPEX gap widens with carbon pricing and bunker-fuel surcharges. |
 | Maintenance cost | Routine oil changes, impeller/cooling-pump service, injector/turbo overhaul, prop polish, shaft seal, dry-dock antifouling repaint every 1–3 years. | No moving parts; per-tile replacement on failure (WP §3.4); no antifouling repaint cycle if the AC-EF antifouling effect is realised — otherwise comparable to a coated steel hull. |
 | Lifetime / replacement interval | Heavy commercial diesel: 25 000–40 000 hrs to major overhaul; recreational gasoline outboard: 2 000–3 000 hrs. | Unknown; bounded by Ta₂O₅ dielectric lifetime under continuous electrochemical cycling — explicitly identified in WP §6 as an open experimental question. |
 | Total cost of ownership sensitivity | Highly sensitive to bunker fuel price, carbon-pricing legislation, biofouling growth rate. | Sensitive to electricity price, dielectric MTBF, and tile failure rate. Insensitive to fuel-price shocks. |
@@ -199,7 +199,7 @@ The structured comparison below covers 15 categories. RIMT's strengths cluster a
 
 | Sub-aspect | Conventional propulsion | RIMT |
 |---|---|---|
-| TRL (NASA scale) | 9 (fielded systems). | Between TRL 2 (concept formulated) and TRL 3 (analytical proof-of-concept) — the first-order computational models and 52-unit-test simulation suite arguably push the project toward TRL 3, but no physical experiment has been performed (WP §6). The project is reported as TRL 2 for conservative accounting. |
+| TRL (NASA scale) | 9 (fielded systems). | Between TRL 2 (concept formulated) and TRL 3 (analytical proof-of-concept) — the first-order computational models and 59-unit-test simulation suite arguably push the project toward TRL 3, but no physical experiment has been performed (WP §6). The project is reported as TRL 2 for conservative accounting. |
 | Operating history | 150 + years for steam/diesel; 60 + years for modern slow-speed two-stroke. | None as a fielded system; component technologies (GaN power electronics, ALD Ta₂O₅, IDE electrokinetics) individually mature. |
 | Open vs. proprietary | OEMs hold thousands of patents on engine internals; basic configurations are off-patent. | Defensive publication under CC BY-SA 4.0; the design space is being deliberately kept open. |
 | Patent landscape | Dense at the component level; clear at the architectural level. | Prior-art disclosure deliberately blocks proprietary capture (WP §7); first-mover patent risk is reduced by this strategy. |
@@ -226,7 +226,7 @@ A normalised one-page view of the comparison. The rubric is qualitative and is i
 | Category | Conventional | RIMT (modelled) | Decisive factor |
 |---|:---:|:---:|---|
 | 1. Operating principle / physics novelty | 0 | ++ | RIMT is a new propulsive mechanism at this scale |
-| 2. Performance — efficiency | + | ++ | 70–72 % ceiling vs. 83 % tile-boundary modelled upper bound (full chain ≈ 80 %) |
+| 2. Performance — efficiency | + | ++ | 70–72 % ceiling vs. modelled 83 % tile-boundary at assumed α = 0.005 (52–96 % band, conditional on α and tan δ; unenhanced first-principles floor ≈ 17 %; requires experimental confirmation) |
 | 3. Economics — OPEX | – | + | Fuel cost vs. electricity at modelled efficiency |
 | 3. Economics — CAPEX | + | – | Mature supply chain vs. nascent flexible-electronics fab |
 | 4. Manufacturing maturity | ++ | – | Decades of tooling vs. emerging process |
@@ -367,7 +367,7 @@ A reader looking for the **lowest-risk early validation** should focus on **Near
 
 ## Caveats and reading instructions
 
-This is a *strategic* comparison rather than an *engineering* comparison. Many sub-aspects above hide further technical depth. In particular, every RIMT cell that quotes a number (tile-boundary η = 83 % / full-chain ≈ 80 %, Pe ≈ 65, 50 N/m², 5.3 V, 60 m/s wave speed) comes from a first-order analytical model implemented and unit-tested in the companion repository (`simulations/rimt_simulation.py`, 52 tests passing). They are *upper bounds* under stated idealisations; the whitepaper §6 enumerates the experimental work needed to set realistic lower bounds.
+This is a *strategic* comparison rather than an *engineering* comparison. Many sub-aspects above hide further technical depth. In particular, every RIMT cell that quotes a number (tile-boundary η = 83 % / full-chain ≈ 80 %, Pe ≈ 65, 50 N/m², 5.3 V, 60 m/s wave speed) comes from a first-order analytical model implemented and unit-tested in the companion repository (`simulations/rimt_simulation.py`, 59 tests passing). They are *upper bounds* under stated idealisations; the whitepaper §6 enumerates the experimental work needed to set realistic lower bounds.
 
 Conventional-propulsion figures are drawn from textbook, regulatory, and trade-press sources cited in the bibliography. Where ranges are given (e.g., "55–77 % open-water propeller efficiency"), the spread reflects real differences across vessel class and operating point rather than measurement uncertainty.
 
@@ -394,6 +394,8 @@ The quantitative scorecard's `+`/`++`/`–`/`– –` marks are deliberately qua
 13. MAN Energy Solutions. *Efficiency of MAN B&W two-stroke engines* (stationary applications). https://www.man-es.com/docs/default-source/document-sync-archive/efficiency-of-man-b-w-two-stroke-engines-eng.pdf
 14. International Whaling Commission. *Anthropogenic sound*. https://iwc.int/management-and-conservation/environment/anthropogenic-sound
 15. RIMT Whitepaper — *Solid-State Marine Propulsion via Resonant Ionic Momentum Transfer (RIMT)*, Szabó (2026). Same Zenodo deposit / [`whitepaper/RIMT-whitepaper.md`](../whitepaper/RIMT-whitepaper.md). All "WP §" cross-references in this document refer to that file.
+16. McVinney, R. (2025). *The Real Cost of Boat Ownership: A Complete Guide and Sample Budget*. Boat Trader. https://www.boattrader.com/research/the-cost-of-boat-ownership-planning-your-budget-for-the-year/ (recreational powerboat sample budget: fuel ~$2k–$10k/yr, engine service $300–$1k per engine, routine maintenance ≈ 10 % of hull value).
+17. Yachtr. *Annual Yacht Ownership Cost Breakdown*. https://yachtr.com/guides-annual-yacht-ownership-cost-breakdown/ (larger-/luxury-segment ownership-cost ranges, for the upper bracket).
 
 ---
 
@@ -406,7 +408,7 @@ The quantitative scorecard's `+`/`++`/`–`/`– –` marks are deliberately qua
 For full transparency about where the comparison has unavoidable epistemic asymmetry:
 
 - **Conventional column** — numbers are drawn from publicly available textbook, industry-report, and trade-press sources cited in the bibliography. Where ranges are given, they reflect the spread across vessel classes and operating points in the original sources, not measurement uncertainty.
-- **RIMT column** — every quantitative claim traces back to the whitepaper ([`whitepaper/RIMT-whitepaper.md`](../whitepaper/RIMT-whitepaper.md)) or its companion simulation ([`simulations/rimt_simulation.py`](../simulations/rimt_simulation.py), 52 unit tests passing). These are *first-order analytical upper bounds under stated idealisations*, not measurements. The whitepaper §6 (Limitations and Future Work) is the canonical list of what remains experimentally open.
+- **RIMT column** — every quantitative claim traces back to the whitepaper ([`whitepaper/RIMT-whitepaper.md`](../whitepaper/RIMT-whitepaper.md)) or its companion simulation ([`simulations/rimt_simulation.py`](../simulations/rimt_simulation.py), 59 unit tests passing). These are *first-order analytical upper bounds under stated idealisations*, not measurements. The whitepaper §6 (Limitations and Future Work) is the canonical list of what remains experimentally open.
 
 Readers comparing a row across both columns are therefore comparing *measured empirical practice* against *modelled design target*. Where a row's RIMT cell uses a word like "designed," "modelled," "target," or "if validated," the asymmetry is explicit. Where it does not, the asymmetry remains and should be understood from this appendix.
 
@@ -414,7 +416,7 @@ Readers comparing a row across both columns are therefore comparing *measured em
 
 ## Appendix B — Figures and visualisation specifications
 
-Figure 1 (energy conversion chain) is rendered below. Figures 2–6 retain their full specifications for reference; static rendered versions are deferred to v1.2 (the interactive infographic at `RIMT-infographic.html` already provides interactive versions of Figures 3–5).
+Figure 1 (energy conversion chain) is rendered below. Figures 2–6 retain their full specifications for reference; static rendered versions are deferred to a future revision (the interactive infographic at `RIMT-infographic.html` already provides interactive versions of Figures 3–5).
 
 ### Figure 1 — Energy conversion chain, side-by-side (Sankey or block diagram)
 
@@ -539,7 +541,7 @@ Battery electric energy (100 %) → DC bus (≈ 99 %) → GaN PEM AC synthesis (
 
 **Two overlaid polygons:** Conventional in one colour, RIMT (modelled) in another, both translucent. Add a small caption restating the "modelled, not measured" caveat.
 
-*Rendered figure deferred to v1.2. The specification above documents the intended content.*
+*Rendered figure deferred to a future revision. The specification above documents the intended content.*
 
 ### Figure 3 — Application landscape quadrant
 
@@ -570,7 +572,7 @@ Battery electric energy (100 %) → DC bus (≈ 99 %) → GaN PEM AC synthesis (
 
 **Visual notes.** The "sweet spot" — upper-right — is where RIMT is both highly valuable to the customer *and* the customer is most willing to accept technology risk. This is where the dots cluster from the hobby/toys/recreation, marine-science, and small-craft niches. Label that region "natural early adopters."
 
-*Rendered figure deferred to v1.2. An interactive version is available in the companion infographic (`RIMT-infographic.html`).*
+*Rendered figure deferred to a future revision. An interactive version is available in the companion infographic (`RIMT-infographic.html`).*
 
 ### Figure 4 — CO₂ reduction sensitivity to fleet adoption
 
@@ -589,7 +591,7 @@ Battery electric energy (100 %) → DC bus (≈ 99 %) → GaN PEM AC synthesis (
 
 **Caveat to put in the caption:** the RIMT share assumes RIMT propulsion is paired with renewable grid electricity. Adoption percentages are illustrative for sensitivity analysis only, not a forecast.
 
-*Rendered figure deferred to v1.2. An interactive version is available in the companion infographic (`RIMT-infographic.html`).*
+*Rendered figure deferred to a future revision. An interactive version is available in the companion infographic (`RIMT-infographic.html`).*
 
 ### Figure 5 — TRL pathway and indicative cost-to-validate
 
@@ -612,7 +614,7 @@ Battery electric energy (100 %) → DC bus (≈ 99 %) → GaN PEM AC synthesis (
 
 **Caveat in caption:** numbers are order-of-magnitude planning estimates, not commitments. The whitepaper §6 lists the experimental work each milestone embeds.
 
-*Rendered figure deferred to v1.2. An interactive version is available in the companion infographic (`RIMT-infographic.html`).*
+*Rendered figure deferred to a future revision. An interactive version is available in the companion infographic (`RIMT-infographic.html`).*
 
 ### Figure 6 (optional) — Acoustic signature comparison
 
@@ -631,7 +633,7 @@ Battery electric energy (100 %) → DC bus (≈ 99 %) → GaN PEM AC synthesis (
 
 **Caveat in caption:** the RIMT curve is a projection from the source-elimination argument, not a measurement.
 
-*Rendered figure deferred to v1.2. The specification above documents the intended content.*
+*Rendered figure deferred to a future revision. The specification above documents the intended content.*
 
 ### Render-priority notes
 

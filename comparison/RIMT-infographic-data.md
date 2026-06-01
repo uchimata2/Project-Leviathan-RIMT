@@ -76,7 +76,7 @@ All figures are order-of-magnitude planning estimates of programme R&D spend (cu
 - **GitHub repository:** [uchimata2/Project-Leviathan-RIMT](https://github.com/uchimata2/Project-Leviathan-RIMT)
 - **Whitepaper:** [`whitepaper/RIMT-whitepaper.md`](../whitepaper/RIMT-whitepaper.md)
 - **Detailed comparison:** [`comparison/RIMT-vs-conventional-comparison.md`](RIMT-vs-conventional-comparison.md)
-- **Open-source simulation (52 unit tests passing):** [`simulations/rimt_simulation.py`](../simulations/rimt_simulation.py)
+- **Open-source simulation (59 unit tests passing):** [`simulations/rimt_simulation.py`](../simulations/rimt_simulation.py)
 
 ---
 
@@ -124,7 +124,7 @@ Every numerical claim carries a `source` field pointing at its canonical locatio
 
 ```json
 {
-  "schema_version": "1.0",
+  "schema_version": "2.0",
   "doc_meta": {
     "title": "RIMT — A Silent Solid-State Marine Engine",
     "headline": "A solid-state marine engine that turns the entire wetted hull into a silent, distributed propulsor — no spinning propeller, no combustion, no fuel onboard.",
@@ -134,20 +134,74 @@ Every numerical claim carries a `source` field pointing at its canonical locatio
     "doi_id": "10.5281/zenodo.20361267",
     "source": "WP §1, Comparison Executive Summary"
   },
+  "hero": {
+    "question": "What if the entire wetted hull were the engine?",
+    "subtitle_public": "A proposed solid-state marine drive with no propeller and no moving parts — an openly red-teamed hypothesis at TRL 2, not a product.",
+    "subtitle_technical": "Resonant Ionic Momentum Transfer: an MHz asymmetric travelling-wave potential ratchets the seawater electrical double layer along a dielectric-coated micro-electrode hull. First-order analytical concept, TRL 2.",
+    "badges": ["TRL 2 — first-order concept", "CC BY-SA 4.0", "We tried to falsify it ↓"],
+    "source": "WP §1, §3"
+  },
+  "framing": {
+    "mode": "conditional",
+    "headline_efficiency": null,
+    "show_dielectric_branch": true,
+    "alpha_band": {
+      "min": 0.0002,
+      "max": 0.05,
+      "nominal": 0.005,
+      "literature_min": 0.001,
+      "eta_min": 17,
+      "eta_at_literature_min": 52,
+      "eta_nominal": 83,
+      "eta_max": 96
+    },
+    "eta_model": {
+      "p_useful_w_m2": 500,
+      "p_visc_w_m2": 10,
+      "p_ohm_at_nominal_w_m2": 92,
+      "alpha_nominal": 0.005,
+      "note": "η(α) = P_useful / (P_useful + P_ohm(α) + P_visc), with P_ohm(α) = P_ohm_nominal · (α_nominal / α) because P_ohm ∝ V² ∝ 1/α at fixed 50 N m⁻². Reproduces critique_checks.py §2/§5 and the WP §4.4.1 band exactly: α 5e-3→83 %, 5e-2→96 %, 1e-3→52 %, 1.95e-4→17 %.",
+      "source": "WP §4.4.1; critique/critique_checks.py §2,§5"
+    },
+    "propeller_ceiling_pct": 71,
+    "propeller_ceiling_range": "70–72",
+    "source": "data-sync registry rows 1, 6, 21b, 23, 25 (WP §4.4.1 band, §4.4 ceiling)"
+  },
+  "evidence_tiers": {
+    "legend_title": "How sure are we? Every number on this page carries one of these tags.",
+    "note": "Nothing here is tier ‘measured’. RIMT is a first-order analytical concept at TRL 2 — no prototype has been built.",
+    "tiers": [
+      {"id": "modelled",      "label": "Modelled",        "glyph": "🔵", "colour": "#4dd0e1", "meaning": "First-order analytical result under idealised assumptions.", "examples": "per-tile ≈ 5 N, Pe ≈ 65, v_w 60 m/s"},
+      {"id": "conditional",   "label": "Conditional",     "glyph": "🟡", "colour": "#ffb74d", "meaning": "Depends on a parameter we have not measured (coupling α, loss tan δ).", "examples": "tile-η 52–96 %"},
+      {"id": "contested",     "label": "Contested",       "glyph": "🔴", "colour": "#ef5350", "meaning": "Our own adversarial critique flags a Fatal-risk gap here.", "examples": "50 N m⁻² thrust density; η quoted as a single number"},
+      {"id": "external",      "label": "External",        "glyph": "⚪", "colour": "#b0bec5", "meaning": "From the literature or regulation, not from RIMT.", "examples": "$30 B/yr fouling; IMO 2050; propeller 70–72 %"},
+      {"id": "architectural", "label": "By construction", "glyph": "⚫", "colour": "#78909c", "meaning": "True by the design’s geometry, independent of how efficient it proves to be.", "examples": "no moving parts; no cavitation; zero direct emissions"}
+    ]
+  },
+  "audience": {
+    "default": "public",
+    "toggle": [
+      {"id": "public",    "label": "Plain-language"},
+      {"id": "technical", "label": "Technical detail"}
+    ],
+    "note": "Public mode leads with the mechanism and the open questions; Technical mode reveals modelled numbers, the α model, and per-objection critique detail."
+  },
   "hero_numbers": [
     {
       "value": 83,
       "counter_from": 0,
       "unit_suffix": " %",
       "label": "First-order modelled tile-boundary efficiency at assumed coupling α = 0.005 (DC bus + GaN PEM losses not included; full chain ≈ 80 %; sensitivity band 52–96 % across the literature-plausible α range; see WP §4.4.1)",
-      "source": "WP §4.4 (Model 3, optimised)"
+      "source": "WP §4.4 (Model 3, optimised)",
+      "evidence_tier": "conditional"
     },
     {
       "value": 0,
       "counter_from": 0,
       "unit_suffix": "",
       "label": "Moving parts in the propulsion path",
-      "source": "WP §3"
+      "source": "WP §3",
+      "evidence_tier": "architectural"
     },
     {
       "value": 30,
@@ -155,21 +209,24 @@ Every numerical claim carries a `source` field pointing at its canonical locatio
       "unit_prefix": "$",
       "unit_suffix": "B / yr",
       "label": "Annual biofouling cost to global shipping today — eliminated if RIMT's antifouling co-benefit holds",
-      "source": "Comparison ref [10]"
+      "source": "Comparison ref [10]",
+      "evidence_tier": "external"
     },
     {
       "value": 3,
       "display_override": "~3",
       "unit_suffix": " %",
       "label": "Share of global CO₂ from international shipping today (IMO target: net-zero by ≈ 2050)",
-      "source": "Comparison refs [1, 3]"
+      "source": "Comparison refs [1, 3]",
+      "evidence_tier": "external"
     },
     {
       "value": 2026,
       "counter_from": 2020,
       "unit_suffix": "",
       "label": "Year MEPC 85 decides whether IMO underwater-noise rules become mandatory",
-      "source": "Comparison refs [5, 6]"
+      "source": "Comparison refs [5, 6]",
+      "evidence_tier": "external"
     }
   ],
   "before_after": [
@@ -177,59 +234,163 @@ Every numerical claim carries a `source` field pointing at its canonical locatio
       "aspect": "Direct emissions",
       "conventional": "CO₂, NOₓ, SOₓ, PM, oil-spill risk",
       "rimt": "Zero direct",
-      "source": "Comparison §6"
+      "source": "Comparison §6",
+      "evidence_tier": "architectural"
     },
     {
       "aspect": "Underwater noise",
       "conventional": "180+ dB monopole source, dominated by propeller cavitation",
       "rimt": "Hull-flow noise of the displacement hull; engineering noise of any on-board generator unchanged if a hybrid powertrain is used",
-      "source": "Comparison §6 + refs [7, 8]"
+      "source": "Comparison §6 + refs [7, 8]",
+      "evidence_tier": "modelled"
     },
     {
       "aspect": "Moving parts",
       "conventional": "Hundreds to thousands per drivetrain",
       "rimt": "Zero in the propulsion path",
-      "source": "Comparison §5"
+      "source": "Comparison §5",
+      "evidence_tier": "architectural"
     },
     {
       "aspect": "Strikes on marine life",
       "conventional": "Tens to hundreds of large cetaceans killed annually in shipping lanes; recreational injuries to swimmers and pinnipeds",
       "rimt": "Eliminated — no external rotating element",
-      "source": "Comparison §6"
+      "source": "Comparison §6",
+      "evidence_tier": "architectural"
     }
   ],
   "where_it_shines": [
     {
       "title": "Stealth UUVs (defence)",
+      "icon": "submarine",
       "summary": "Silent, low-signature, no cavitation.",
       "detail": "Small craft, accepted risk envelope, customer willing to pay technology-development premiums. The likely first hardware validation venue — closest prior art (Hansen et al. 2020) already demonstrated electro-osmotic vehicle propulsion at UUV scale.",
-      "source": "Comparison §13 + Application Landscape §Defence"
+      "source": "Comparison §13 + Application Landscape §Defence",
+      "evidence_tier": "conditional"
     },
     {
       "title": "Whale-watching and cetacean research",
+      "icon": "whale",
       "summary": "Removes the operator's contribution to disturbance.",
       "detail": "Acoustic stealth removes the operator's own contribution to the disturbance regulations are tightening to limit. For research vessels, also removes the dominant source of self-induced acoustic interference in passive-sonar studies.",
-      "source": "Application Landscape §Marine science"
+      "source": "Application Landscape §Marine science",
+      "evidence_tier": "conditional"
     },
     {
       "title": "Inland-waterway and canal boats",
+      "icon": "canal_boat",
       "summary": "Zero emissions and low noise in urban canals.",
       "detail": "Diesel is increasingly restricted in urban-canal contexts where the boat moves slowly through residential areas. Shallow draft is a structural advantage on inland waterways. Small fleets, regional regulation — a plausible near-term entry market.",
-      "source": "Application Landscape §Commercial"
+      "source": "Application Landscape §Commercial",
+      "evidence_tier": "conditional"
     },
     {
       "title": "Harbour tugs and pilot boats",
+      "icon": "tug",
       "summary": "High duty cycle amortises CAPEX premium fastest.",
       "detail": "Ports already mandating shore-power and zero local emissions; high utilisation (4 000 + hours/year) means the OPEX advantage compounds quickly. The structural advantage of the no-moving-parts maintenance profile is felt most strongly here.",
-      "source": "Application Landscape §Commercial + Where RIMT could win"
+      "source": "Application Landscape §Commercial + Where RIMT could win",
+      "evidence_tier": "conditional"
     },
     {
       "title": "RC boats and educational kits",
+      "icon": "rc",
       "summary": "Lowest-stakes consumer demonstration.",
       "detail": "No propeller-blade injury risk to children, no fuel, silent operation. The educational appeal of a visible electrokinetic effect is intrinsic — currently a microfluidics-lab exercise, a tabletop ionic boat makes it tangible.",
-      "source": "Application Landscape §Hobby"
+      "source": "Application Landscape §Hobby",
+      "evidence_tier": "conditional"
     }
   ],
+  "mechanism_animation": {
+    "title": "One ratchet cycle",
+    "intro_public": "A travelling electrical wave drags the thin charged skin of seawater along the hull. Each cycle nudges the ions one way a little more than the other; summed over the whole hull that is steady thrust — with nothing mechanical moving.",
+    "intro_technical": "An asymmetric sawtooth potential at f_c = 2 MHz launches a travelling-wave field (λ = 30 µm, v_w = f_c·λ = 60 m/s) across the interdigitated electrode lattice under a 500 nm Ta₂O₅ overcoat. The double layer is displaced each cycle; ion-mobility asymmetry plus the travelling-wave quadratic zero mode give a net drift. The 1:4 sawtooth is a second-order enhancement, not the sole origin of thrust.",
+    "stages": [
+      {"phase": "Grab",    "t_ns": 100, "caption": "Fast rise (100 ns): the field grabs the double layer", "evidence_tier": "modelled"},
+      {"phase": "Release", "t_ns": 400, "caption": "Slow fall (400 ns): the asymmetric release leaves a net ion displacement", "evidence_tier": "modelled"}
+    ],
+    "params": [
+      {"symbol": "f_c", "value": "2 MHz",         "evidence_tier": "modelled", "source": "registry row 9"},
+      {"symbol": "λ",   "value": "30 µm",         "evidence_tier": "modelled", "source": "registry row 20"},
+      {"symbol": "v_w", "value": "60 m/s",        "evidence_tier": "modelled", "source": "registry row 10"},
+      {"symbol": "coat","value": "Ta₂O₅ 500 nm",  "evidence_tier": "modelled", "source": "registry row 21"}
+    ],
+    "honest_note": "Schematic of the proposed mechanism, not a measured flow field. Whether the per-cycle displacement integrates to the claimed thrust density is exactly the open question raised by the critique (§2.1).",
+    "source": "WP §3.3, §4.1; registry rows 7, 8, 9, 10, 20, 21"
+  },
+  "alpha_explorer": {
+    "title": "The one number everything hinges on: α",
+    "lead_public": "RIMT’s efficiency hangs on a coupling factor, α, that nobody has measured yet. Slide it and watch the quoted efficiency swing across the whole plausible range. The honest answer is that we don’t know where α sits — which is precisely why this needs a bench test.",
+    "lead_technical": "α is a phenomenological EDL coupling factor (WP §4.1, §4.4.1), not derived from first principles. The quoted 83 % uses α = 0.005 — about 25× above the only first-principles estimate (the linear two-capacitor divider, α ≈ 1.95×10⁻⁴, which yields ≈17 %). Efficiency is ohmic-limited: η(α) = P_useful / (P_useful + P_ohm(α) + P_visc), with P_ohm ∝ 1/α at the fixed 50 N m⁻² operating point.",
+    "reads_framing": "framing.alpha_band + framing.eta_model",
+    "markers": [
+      {"alpha": 0.000195, "label": "First-principles floor (linear divider)", "evidence_tier": "contested"},
+      {"alpha": 0.001,    "label": "Literature-plausible low end",            "evidence_tier": "conditional"},
+      {"alpha": 0.005,    "label": "Default assumption (Ta₂O₅)",              "evidence_tier": "conditional"},
+      {"alpha": 0.05,     "label": "Optimistic upper end",                    "evidence_tier": "conditional"}
+    ],
+    "callout": "α = 0.005 is an assumption, not a measurement. At the only value we can derive from first principles, η falls to ≈17 % — below the 70–72 % propeller ceiling.",
+    "source": "WP §4.4.1; critique §2.2; critique/critique_checks.py §5"
+  },
+  "claims_split": {
+    "title": "What holds no matter what — and what rides on the physics",
+    "lead": "Two kinds of claim get blurred in most pitches. We keep them apart, because they carry completely different risk.",
+    "by_construction": {
+      "heading": "Holds by construction",
+      "evidence_tier": "architectural",
+      "items": [
+        "No moving parts in the propulsion path",
+        "No propeller cavitation, and no rotating element to strike marine life",
+        "Zero direct emissions at the hull (energy source aside)"
+      ]
+    },
+    "conditional_on_physics": {
+      "heading": "Conditional on the physics being right",
+      "evidence_tier": "conditional",
+      "items": [
+        {"claim": "Quoted efficiency (52–96 % band; 83 % at α = 0.005)", "evidence_tier": "conditional"},
+        {"claim": "50 N m⁻² thrust density",                              "evidence_tier": "contested"},
+        {"claim": "Net thrust actually integrates to the modelled value", "evidence_tier": "contested"}
+      ]
+    },
+    "source": "WP §3 (architecture) vs §4 (performance); critique §1.2, §2.1"
+  },
+  "critique_scoreboard": {
+    "title": "We tried to kill our own idea",
+    "lead": "Before publishing we ran a full adversarial critique against RIMT at full strength. Here is the scoreboard — including the two findings that could be fatal.",
+    "counts": [
+      {"id": "fatal",    "label": "Fatal-risk", "count": 2, "colour": "#ef5350"},
+      {"id": "wounded",  "label": "Wounded",    "count": 8, "colour": "#ffb74d"},
+      {"id": "survives", "label": "Survives",   "count": 3, "colour": "#4dd0e1"}
+    ],
+    "tally_note": "14 objections raised; none was a strawman. A further item (4.1, ‘no prototype yet’) is a status note, not a physics verdict.",
+    "featured": [
+      {
+        "ref": "§2.1",
+        "objection": "Thrust density fails a momentum cross-check",
+        "detail": "Two independent routes to the same thrust disagree by 1–2 orders of magnitude: the Maxwell-stress route gives 50 N m⁻², but the Smoluchowski jet-momentum route only ~0.1–1 N m⁻². As derived, the 50 N m⁻² thrust density does not survive.",
+        "verdict": "Fatal", "status": "Undisclosed (resolution → v1.3)", "confidence": "High on the gap; Medium on its size",
+        "evidence_tier": "contested"
+      },
+      {
+        "ref": "§2.3",
+        "objection": "Coupling is likely suppressed at seawater ionic strength",
+        "detail": "At 0.6 M NaCl the EDL coupling is expected to be suppressed, not enhanced, and a key citation (ref [6]) was read backwards. If so, the quoted efficiency is likely false.",
+        "verdict": "Fatal-risk", "status": "Undisclosed + citation bug (→ v1.3)", "confidence": "High direction / Low magnitude",
+        "evidence_tier": "contested"
+      },
+      {
+        "ref": "§3.3",
+        "objection": "Dielectric-loss heating is omitted from the 83 %",
+        "detail": "The loss budget behind 83 % leaves out dielectric (tan δ) heating entirely. On its own terms, a literature-plausible tan δ ≈ 0.01 drops the tile η from 83 % toward ≈41 %. Disclosed as a sensitivity in v1.2; the measured film value settles it in v1.3.",
+        "verdict": "Open / Wounded", "status": "Flagged-open (RIMT04)", "confidence": "Channel certain; size pending",
+        "evidence_tier": "conditional"
+      }
+    ],
+    "link_label": "Read the full adversarial critique →",
+    "link": "https://github.com/uchimata2/Project-Leviathan-RIMT/blob/main/critique/RIMT-adversarial-critique.pdf",
+    "source": "critique/RIMT-adversarial-critique.md §7 scorecard — read-only consumer, tagged WP v1.1"
+  },
   "build_path": [
     {"year": 0, "milestone": "Bench-top ionic plate (10 × 10 cm tile)", "scale": "University / hobbyist lab", "spend_usd_m": 0.05},
     {"year": 1, "milestone": "Torsion-balance thrust measurement; first η, drag, fouling data", "scale": "1-person team × 6 months", "spend_usd_m": 0.2},
@@ -259,7 +420,18 @@ Every numerical claim carries a `source` field pointing at its canonical locatio
           {"label": "Tile EDL (tile η = 83 %, full chain ≈ 80 %)", "retained": 80}
         ]
       },
-      "note": "Tile-boundary definition: WP §4.3 defines η = P_useful / P_tile_input (DC bus and GaN PEM losses not included). Full battery-to-thrust chain = 0.99 × 0.97 × 0.83 ≈ 80 %. The WP §4.4 headline figure of 83 % is tile-only; the 80 % here is the cumulative end-to-end result shown in this chart.",
+      "conventional_tier": "external",
+      "rimt_tier": "conditional",
+      "dielectric_branch": {
+        "enabled_by": "framing.show_dielectric_branch",
+        "label": "Omitted dielectric-loss heating (tan δ)?",
+        "tan_delta": 0.01,
+        "eta_with_loss_pct": 41,
+        "evidence_tier": "conditional",
+        "note": "If tan δ ≈ 0.01 (literature ALD-Ta₂O₅ at MHz), the omitted dielectric heating is ≈6.8× the counted ohmic loss and the tile-boundary η falls from 83 % toward ≈41 % on its own terms — a sensitivity bound, not a measurement. The film's actual tan δ is unmeasured (WP §4.4.3, Figure 6; RIMT04).",
+        "source": "RIMT04 / data-sync registry row 21b; critique §3.3"
+      },
+      "note": "Tile-boundary definition: WP §4.3 defines η = P_useful / P_tile_input (DC bus and GaN PEM losses not included). Full battery-to-thrust chain = 0.99 × 0.97 × 0.83 ≈ 80 %. The WP §4.4 quoted figure of 83 % is tile-only; the 80 % here is the cumulative end-to-end result shown in this chart.",
       "source": "WP §4.4, §4.3 (boundary definition), Comparison §1 + §2, Comparison Appendix B Figure 1"
     },
     "scorecard_radar": {
@@ -352,11 +524,12 @@ Every numerical claim carries a `source` field pointing at its canonical locatio
     }
   },
   "links": {
-    "whitepaper": "../whitepaper/RIMT-whitepaper.html",
-    "comparison": "RIMT-vs-conventional-comparison.html",
-    "simulation": "../simulations/rimt_simulation.py",
+    "whitepaper": "https://github.com/uchimata2/Project-Leviathan-RIMT/blob/main/whitepaper/RIMT-whitepaper.pdf",
+    "comparison": "https://github.com/uchimata2/Project-Leviathan-RIMT/blob/main/comparison/RIMT-vs-conventional-comparison.pdf",
+    "simulation": "https://github.com/uchimata2/Project-Leviathan-RIMT/blob/main/simulations/rimt_simulation.py",
     "simulation_github": "https://github.com/uchimata2/Project-Leviathan-RIMT/blob/main/simulations/rimt_simulation.py",
     "github": "https://github.com/uchimata2/Project-Leviathan-RIMT",
+    "critique": "https://github.com/uchimata2/Project-Leviathan-RIMT/blob/main/critique/RIMT-adversarial-critique.pdf",
     "doi": "https://doi.org/10.5281/zenodo.20361267"
   }
 }

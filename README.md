@@ -17,9 +17,9 @@ Operating in the **Faradaic-suppression band** (~2–5 MHz) inhibits electrolyti
 | Configuration | Dielectric | Drive | Slip (m/s) | Efficiency |
 |---|---|---|---|---|
 | Un-tuned baseline (Model 2) | Al₂O₃, 1 µm PECVD | 200 V fixed | 1.0 | **η ≈ 3%** (ohmic-loss dominated) |
-| Optimised (Model 3) | Ta₂O₅, 500 nm ALD | 5.3 V tuned | 0.2 | **η ≈ 83%** tile-boundary at α = 0.005 (above the ~70–72% propeller ceiling; full battery-to-thrust chain ≈ 80%); sensitivity band η ≈ 52–96 % across α ∈ [0.001, 0.05] |
+| Optimised (Model 3) | Ta₂O₅, 500 nm ALD | 5.3 V tuned | 0.2 | **η ≈ 83%** tile-boundary at the assumed α = 0.005 — a modelled upper bound, conditional on α **and on tan δ** and not robust against an order-of-magnitude revision in α; the sensitivity band η ≈ 52–96 % across α ∈ [0.001, 0.05] straddles the ~70–72% propeller ceiling, while the unenhanced first-principles floor is η ≈ 17 %; full battery-to-thrust chain ≈ 80% |
 
-*Both numbers are first-order upper bounds under the §3.3 asymmetric sawtooth waveform; η = 83% is tile-boundary efficiency (electrical input to tile → useful thrust; DC bus + GaN PEM losses not included — see WP §4.3). Experimental validation pending. The 3% baseline illustrates that fixed-voltage drive on a thick low-k dielectric is non-viable — adaptive voltage control is essential. No laboratory prototype has been built. See [Limitations](whitepaper/RIMT-whitepaper.md#6-limitations-and-future-work).*
+*Both numbers are first-order upper bounds under the §3.3 asymmetric sawtooth waveform; η = 83% is tile-boundary efficiency (electrical input to tile → useful thrust; DC bus + GaN PEM losses not included — see WP §4.3). Experimental validation pending. The 3% baseline illustrates that fixed-voltage drive on a thick low-k dielectric is non-viable — adaptive voltage control is essential. No laboratory prototype has been built. See [Limitations](whitepaper/RIMT-whitepaper.md#6-limitations-and-future-work), and the companion [Adversarial Critique](critique/RIMT-adversarial-critique.md) — a deliberate red-team attempt to falsify these claims, which finds the headline thrust-density and efficiency figures unsupported pending direct measurement of the coupling factor in seawater.*
 
 ---
 
@@ -54,9 +54,18 @@ Project-Leviathan-RIMT/
 │   └── build_infographic.py               Converter: reads the `json` block
 │                                          from RIMT-infographic-data.md →
 │                                          renders RIMT-infographic.html
+├── critique/
+│   ├── RIMT-adversarial-critique.md      Red-team / falsification analysis:
+│   │                                      steelman attacks on RIMT across
+│   │                                      conceptual, physics, materials &
+│   │                                      empirical axes, each with an honest
+│   │                                      verdict + scorecard (not a strawman)
+│   ├── RIMT-adversarial-critique.html    Print-ready HTML (MathJax)
+│   └── critique_checks.py                Independent re-derivations &
+│                                          conservation cross-checks (stdlib only)
 └── simulations/
     ├── rimt_simulation.py                 Three first-order analytical models
-    ├── test_rimt_simulation.py            Unit test suite (52 tests)
+    ├── test_rimt_simulation.py            Unit test suite (59 tests)
     └── requirements.txt                   Python dependencies
 ```
 
@@ -85,7 +94,7 @@ cd simulations
 pytest test_rimt_simulation.py -v
 ```
 
-All 52 tests should pass.
+All 59 tests should pass.
 
 ### Reproducibility
 
@@ -95,8 +104,8 @@ The simulation results above were obtained with the following toolchain (also en
 - **NumPy** ≥ 1.21 (any current 1.x or 2.x release)
 - **pytest** ≥ 7 (for running the unit tests)
 - **Operating system** Windows 11 (also tested transparently on Linux via CI-free containers)
-- **Expected runtime** Under 1 second for the full `main()` run; under 1 second for the full 52-test pytest pass
-- **Expected exact test count** 52 passed, 0 failed, 0 skipped
+- **Expected runtime** Under 1 second for the full `main()` run; under 1 second for the full 59-test pytest pass
+- **Expected exact test count** 59 passed, 0 failed, 0 skipped
 
 Headline numerical results (η = 3.0 % / 83.0 %, V_drive = 200.0 V / 5.31 V, Pe ≈ 65, v_w = 60 m/s) are deterministic — no random seeds are used in the model — and reproduce exactly bit-for-bit across the supported toolchain.
 
@@ -116,7 +125,7 @@ Headline numerical results (η = 3.0 % / 83.0 %, V_drive = 200.0 V / 5.31 V, Pe 
 | Dielectric (optimised) | Ta₂O₅, 500 nm ALD | εr ≈ 20–25, pinhole-free |
 | EDL coupling factor | α = 0.005 (Ta₂O₅) / 0.01 (Al₂O₃) | Phenomenological coupling parameter — *not derived*; must be measured experimentally (WP §4.1, §4.4.1) |
 | Wave–fluid slip | v_slip = 0.2 m/s (tuned) / 1.0 m/s (baseline) | Sets the viscous-loss component of efficiency |
-| **Headline efficiency** | **η ≈ 83 % tile-boundary (tuned) / 3 % (baseline)** | First-order upper bounds (tile-boundary definition; full chain ≈ 80%); experimental validation pending |
+| **Headline efficiency** | **η ≈ 83 % tile-boundary (tuned) / 3 % (baseline)** | First-order upper bounds (tile-boundary definition; full chain ≈ 80%); the 83 % is conditional on the assumed α = 0.005 (52–96 % band, WP §4.4.1) **and on tan δ** — the budget omits Ta₂O₅ dielectric loss, a disclosed sensitivity that alone would pull η toward ≈ 41 % (WP §4.4.3); the unenhanced first-principles floor is η ≈ 17 % (WP §4.4.1); a momentum cross-check of the 50 N m⁻² thrust density is unresolved by 1–2 orders (WP §4.4.4); experimental validation pending |
 
 ---
 

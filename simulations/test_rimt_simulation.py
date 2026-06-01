@@ -19,6 +19,7 @@ from rimt_simulation import (
     parametric_performance,
     tuned_performance,
     sensitivity_sweep,
+    dielectric_loss_sweep,
     main,
     DebyeLayerResult,
     PerformanceResult,
@@ -32,6 +33,7 @@ from rimt_simulation import (
     MOLARITY_NaCl,
     SAWTOOTH_RISE_FRAC,
     SAWTOOTH_FORM_FACTOR,
+    TAN_DELTA_TA2O5_NOMINAL,
 )
 
 
@@ -424,6 +426,67 @@ class TestSensitivitySweep(unittest.TestCase):
         """η must fall sharply as f_c rises (ohmic loss scales as f²)."""
         etas = [p.result.efficiency for p in self.sweep["f_c"]]
         self.assertTrue(all(etas[i] > etas[i+1] for i in range(len(etas)-1)))
+
+
+# ---------------------------------------------------------------------------
+# Dielectric-loss (tan δ) channel — WP §4.4.3 / RIMT04 (disclosed sensitivity)
+# ---------------------------------------------------------------------------
+
+class TestDielectricLoss(unittest.TestCase):
+    """The omitted Ta₂O₅ dielectric-loss channel is an OPTIONAL, DEFAULT-OFF
+    sensitivity: the published headline η must be unchanged at tan_delta = 0,
+    and at the literature nominal tan δ ≈ 0.01 it must reproduce the §4.4.3
+    disclosure (≈6.8× the ohmic loss; η falls toward ≈41 % on its own terms)."""
+
+    def test_default_off_leaves_headline_unchanged(self):
+        """tan_delta defaults to 0 → no dielectric loss, η ≈ 83 % preserved."""
+        r = tuned_performance(VESSEL_SPEED, HULL_AREA, THRUST_PER_M2)
+        self.assertEqual(r.dielectric_loss_W_m2, 0.0)
+        self.assertAlmostEqual(r.efficiency, 0.83, delta=0.01)
+
+    def test_explicit_zero_matches_default(self):
+        """Passing tan_delta = 0 explicitly is identical to the default."""
+        r0 = tuned_performance(VESSEL_SPEED, HULL_AREA, THRUST_PER_M2, tan_delta=0.0)
+        rd = tuned_performance(VESSEL_SPEED, HULL_AREA, THRUST_PER_M2)
+        self.assertAlmostEqual(r0.efficiency, rd.efficiency, places=9)
+
+    def test_pdiel_matches_closed_form(self):
+        """P_diel = π f ε₀ ε_r tan δ V² / d (full-V convention)."""
+        td = 0.01
+        r = tuned_performance(VESSEL_SPEED, HULL_AREA, THRUST_PER_M2, tan_delta=td)
+        eps_coat = EPSILON_0 * 20.0      # Ta₂O₅
+        expected = (math.pi * 2.0e6 * eps_coat * td
+                    * r.drive_voltage_V ** 2 / 0.5e-6)
+        self.assertAlmostEqual(r.dielectric_loss_W_m2, expected, delta=0.5)
+
+    def test_nominal_tan_delta_reproduces_disclosure(self):
+        """At tan δ ≈ 0.01 the channel is ≈6.8× the counted ohmic loss and
+        η falls to ≈41 % on its own terms (WP §4.4.3 / critique §3.3)."""
+        r = tuned_performance(VESSEL_SPEED, HULL_AREA, THRUST_PER_M2,
+                              tan_delta=TAN_DELTA_TA2O5_NOMINAL)
+        self.assertAlmostEqual(r.dielectric_loss_W_m2 / r.ohmic_loss_W_m2, 6.8, delta=0.2)
+        self.assertAlmostEqual(r.efficiency, 0.41, delta=0.01)
+
+    def test_higher_tan_delta_lowers_efficiency(self):
+        """η must fall monotonically as tan δ increases."""
+        etas = [tuned_performance(VESSEL_SPEED, HULL_AREA, THRUST_PER_M2,
+                                  tan_delta=td).efficiency
+                for td in (0.0, 0.002, 0.005, 0.01, 0.02)]
+        self.assertTrue(all(etas[i] > etas[i+1] for i in range(len(etas)-1)))
+
+    def test_rejects_negative_tan_delta(self):
+        with self.assertRaises(ValueError):
+            tuned_performance(VESSEL_SPEED, HULL_AREA, THRUST_PER_M2, tan_delta=-0.01)
+
+    def test_sweep_structure_and_band(self):
+        """dielectric_loss_sweep() returns the documented tan δ band points."""
+        pts = dielectric_loss_sweep(vessel_speed_m_s=VESSEL_SPEED,
+                                    thrust_density_N_m2=THRUST_PER_M2)
+        self.assertEqual([p.param_value for p in pts], [0.002, 0.005, 0.01, 0.02])
+        for p in pts:
+            self.assertIsInstance(p, SensitivityPoint)
+            self.assertEqual(p.param_name, "tan_delta")
+            self.assertGreater(p.result.dielectric_loss_W_m2, 0.0)
 
 
 if __name__ == "__main__":

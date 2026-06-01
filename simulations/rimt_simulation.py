@@ -81,6 +81,22 @@ SAWTOOTH_FORM_FACTOR : float = math.sqrt(
     1.0 / SAWTOOTH_RISE_FRAC + 1.0 / (1.0 - SAWTOOTH_RISE_FRAC)
 )  # = 2.5 for r = 0.2
 
+# Dielectric-loss (tan δ) channel — WP §4.4.3 / RIMT04 (formerly backlog #44)
+# ---------------------------------------------------------------------------
+# The headline Model-3 loss budget counts only seawater Joule heating (p_ohmic)
+# and viscous slip (p_viscous). Dipole-relaxation / leakage loss *inside* the
+# Ta₂O₅ film is a third, independent channel that the v1.1 budget omitted:
+#   P_diel = π f ε₀ ε_r^coat tan δ V² / d      [W m⁻²]  (full-V convention)
+# It is exposed here as an OPTIONAL, DEFAULT-OFF sensitivity (tan_delta = 0.0),
+# so the published headline η is unchanged. At the literature-nominal
+# tan δ ≈ 0.01 for ALD-Ta₂O₅ at MHz the channel is ≈6.8× the counted ohmic
+# loss and pulls Model-3 tile-boundary η from 83 % toward ≈41 % on its own
+# terms — disclosed as a sensitivity (WP §4.4.3), NOT folded into the headline
+# until the actual film tan δ is measured (data-gated → v1.3). The standalone
+# analysis lives in source/scripts/_dielectric_loss_check.py.
+TAN_DELTA_TA2O5_BAND     : tuple[float, float] = (0.002, 0.02)  # literature band
+TAN_DELTA_TA2O5_NOMINAL  : float = 0.01                         # candidate lit nominal
+
 
 # ---------------------------------------------------------------------------
 # Result containers
@@ -107,6 +123,7 @@ class PerformanceResult:
     useful_power_W    : float  # P_useful = thrust_total × v_ship [W]
     total_power_W     : float  # P_total  = useful + all losses [W]
     efficiency        : float  # η = P_useful / P_total  [0–1]
+    dielectric_loss_W_m2 : float = 0.0  # tan δ heating [W m⁻²]; 0 unless enabled (WP §4.4.3)
 
 
 @dataclass
@@ -346,6 +363,7 @@ def tuned_performance(
     electrode_gap_m          : float = 5.0e-6,   # 2× tighter pitch than Model 2 (shorter ohmic path)
     coupling_alpha           : float = 0.005,    # phenomenological EDL coupling factor — see WP §4.1; must be measured experimentally. Default 0.005 sits near the geometric mid-point of the literature-plausible TWEO range α ∈ [0.001, 0.05]; see WP §4.4.1 for the η-vs-α sensitivity table.
     sigma_seawater           : float = SIGMA_SEAWATER,  # override for freshwater / brackish testing
+    tan_delta                : float = 0.0,      # Ta₂O₅ dielectric loss tangent — DEFAULT-OFF (0.0) so the headline η is unchanged; set > 0 to add the omitted dielectric-heating channel as a disclosed sensitivity (WP §4.4.3 / RIMT04). Literature band 0.002–0.02, candidate nominal 0.01.
 ) -> PerformanceResult:
     """
     Compute the minimum drive voltage and achievable efficiency for an optimised
@@ -403,6 +421,8 @@ def tuned_performance(
         raise ValueError("coupling_alpha must be > 0")
     if sigma_seawater <= 0:
         raise ValueError("sigma_seawater must be > 0")
+    if tan_delta < 0:
+        raise ValueError("tan_delta must be >= 0")
 
     eps_coating = EPSILON_0 * dielectric_er
 
@@ -421,21 +441,30 @@ def tuned_performance(
     # Viscous slip loss [W m⁻²]  — absolute wave-fluid velocity differential
     p_viscous = thrust_density_N_m2 * slip_velocity_m_s
 
+    # Dielectric-loss (tan δ) heating [W m⁻²]  — DEFAULT-OFF channel (WP §4.4.3).
+    # P_diel = π f ε₀ ε_r^coat tan δ V² / d  (full-V convention, matching σ_surf).
+    # Zero when tan_delta == 0, so the published headline budget is unchanged.
+    p_dielectric = (
+        math.pi * drive_freq_Hz * eps_coating * tan_delta
+        * drive_voltage ** 2 / coating_thickness_m
+    )
+
     # Power budget per unit area [W m⁻²]
     useful_per_m2 = thrust_density_N_m2 * vessel_speed_m_s
-    total_per_m2  = useful_per_m2 + p_ohmic + p_viscous
+    total_per_m2  = useful_per_m2 + p_ohmic + p_viscous + p_dielectric
 
     efficiency = useful_per_m2 / total_per_m2
 
     return PerformanceResult(
-        label             = "Model 3 — Optimised (Ta₂O₅ 500 nm, 2 MHz, 0.2 m/s slip)",
-        drive_voltage_V   = drive_voltage,
-        thrust_density    = thrust_density_N_m2,
-        ohmic_loss_W_m2   = p_ohmic,
-        viscous_loss_W_m2 = p_viscous,
-        useful_power_W    = useful_per_m2 * hull_area_m2,
-        total_power_W     = total_per_m2  * hull_area_m2,
-        efficiency        = efficiency,
+        label                = "Model 3 — Optimised (Ta₂O₅ 500 nm, 2 MHz, 0.2 m/s slip)",
+        drive_voltage_V      = drive_voltage,
+        thrust_density       = thrust_density_N_m2,
+        ohmic_loss_W_m2      = p_ohmic,
+        viscous_loss_W_m2    = p_viscous,
+        useful_power_W       = useful_per_m2 * hull_area_m2,
+        total_power_W        = total_per_m2  * hull_area_m2,
+        efficiency           = efficiency,
+        dielectric_loss_W_m2 = p_dielectric,
     )
 
 
@@ -494,6 +523,40 @@ def sensitivity_sweep(
         "sigma" : sigma_axis,
         "f_c"   : fc_axis,
     }
+
+
+# ---------------------------------------------------------------------------
+# Dielectric-loss (tan δ) sweep — WP §4.4.3 / RIMT04 (DISCLOSED SENSITIVITY)
+# ---------------------------------------------------------------------------
+
+def dielectric_loss_sweep(
+    vessel_speed_m_s    : float = 10.0,
+    thrust_density_N_m2 : float = 50.0,
+) -> list[SensitivityPoint]:
+    """
+    Sweep η across the Ta₂O₅ loss-tangent band, exposing the omitted
+    dielectric-heating channel as a disclosed sensitivity (WP §4.4.3).
+
+    The headline result uses tan_delta = 0 (channel off); this sweep turns it
+    on across the literature band 0.002–0.02 to show the magnitude of the
+    omission. At the candidate nominal tan δ ≈ 0.01 the channel is ≈6.8× the
+    counted ohmic loss and η falls from 83 % toward ≈41 % on its own terms.
+
+    All other inputs are held at the Model 3 §3.5 defaults. This is a
+    *disclosure*, not a new headline: the resolved nominal awaits a measured
+    film tan δ (data-gated → v1.3). Cross-checks the standalone analysis in
+    source/scripts/_dielectric_loss_check.py.
+    """
+    pts: list[SensitivityPoint] = []
+    for td in (0.002, 0.005, 0.01, 0.02):
+        r = tuned_performance(
+            vessel_speed_m_s    = vessel_speed_m_s,
+            hull_area_m2        = 1.0,   # per-unit-area; cancels in η
+            thrust_density_N_m2 = thrust_density_N_m2,
+            tan_delta           = td,
+        )
+        pts.append(SensitivityPoint(param_name="tan_delta", param_value=td, result=r))
+    return pts
 
 
 # ---------------------------------------------------------------------------
@@ -608,6 +671,24 @@ def main() -> None:
     sweep = sensitivity_sweep(vessel_speed_m_s=VESSEL_SPEED,
                               thrust_density_N_m2=THRUST_PER_M2)
     _print_sensitivity(sweep)
+
+    # --- Dielectric-loss (tan δ) disclosed sensitivity (WP §4.4.3 / RIMT04) ---
+    _print_section("Dielectric-loss sensitivity — §4.4.3 (OMITTED channel; default-off)")
+    print("  The headline η above counts only ohmic + viscous loss (tan δ = 0).")
+    print("  Turning on the omitted Ta₂O₅ dielectric-loss channel across the")
+    print("  literature band shows how much it would cost on its own terms:")
+    print()
+    print(f"  {'tan δ':>8}  {'P_diel':>10}  {'×ohmic':>7}  {'η':>6}")
+    print(f"  {'-'*8}  {'-'*10}  {'-'*7}  {'-'*6}")
+    for pt in dielectric_loss_sweep(vessel_speed_m_s=VESSEL_SPEED,
+                                    thrust_density_N_m2=THRUST_PER_M2):
+        pdiel = pt.result.dielectric_loss_W_m2
+        ratio = pdiel / pt.result.ohmic_loss_W_m2
+        print(f"  {pt.param_value:>8.3f}  {pdiel:>8.0f} W  {ratio:>6.1f}×  "
+              f"{pt.result.efficiency*100:>5.0f}%")
+    print()
+    print("  DISCLOSED as a sensitivity, NOT a new headline (WP §4.4.3): the")
+    print("  resolved nominal awaits a measured film tan δ (data-gated → v1.3).")
 
 
 if __name__ == "__main__":

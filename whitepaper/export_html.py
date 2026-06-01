@@ -48,6 +48,11 @@ DOCUMENTS = [
         "html": REPO_ROOT / "comparison" / "RIMT-infographic-data.html",
         "title": "RIMT Infographic Data Package",
     },
+    {
+        "md": REPO_ROOT / "critique" / "RIMT-adversarial-critique.md",
+        "html": REPO_ROOT / "critique" / "RIMT-adversarial-critique.html",
+        "title": "RIMT -- An Adversarial Critique: A Falsification Attempt",
+    },
 ]
 
 
