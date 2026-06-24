@@ -34,6 +34,17 @@ from rimt_simulation import (
     SAWTOOTH_RISE_FRAC,
     SAWTOOTH_FORM_FACTOR,
     TAN_DELTA_TA2O5_NOMINAL,
+    SIGMA_SEAWATER,
+    RHO_SEAWATER,
+    J_RMS_MODEL3,
+    charge_relaxation_frequency,
+    conduction_limited_field,
+    conduction_limited_alpha,
+    smoluchowski_slip,
+    peclet_number,
+    ittc57_friction_coefficient,
+    deliverable_thrust_underway,
+    conveyor_belt_ceiling,
 )
 
 
@@ -487,6 +498,73 @@ class TestDielectricLoss(unittest.TestCase):
             self.assertIsInstance(p, SensitivityPoint)
             self.assertEqual(p.param_name, "tan_delta")
             self.assertGreater(p.result.dielectric_loss_W_m2, 0.0)
+
+
+# ---------------------------------------------------------------------------
+# v2.0 falsification helpers (WP §4.1 / §4.4.4 — RIMT09/RIMT10)
+# ---------------------------------------------------------------------------
+
+class TestFalsificationHelpers(unittest.TestCase):
+    """Machine-checks the v2.0 analytical-falsification numbers (WP §4.1, §4.4.4)."""
+
+    def test_charge_relaxation_is_ghz_scale(self):
+        """Seawater charge-relaxation frequency ≈ 1.08 GHz — 2 MHz is deep in the conductor regime."""
+        f_relax = charge_relaxation_frequency()
+        self.assertGreater(f_relax, 1.0e9)
+        self.assertLess(f_relax, 1.2e9)
+        # conduction/displacement ratio at the 2 MHz carrier ≈ 540
+        self.assertAlmostEqual(f_relax / 2.0e6, 540, delta=30)
+
+    def test_conduction_limited_field_2kv_per_m(self):
+        """E∥ = j/σ ≈ 2.0 kV/m at the Model-3 current cap (WP §4.1)."""
+        e_par = conduction_limited_field()
+        self.assertGreater(e_par, 1.8e3)
+        self.assertLess(e_par, 2.2e3)
+        # ~540× below the unscreened V/g estimate of 1.06 MV/m
+        self.assertGreater(1.06e6 / e_par, 400)
+
+    def test_consistent_alpha_equals_divider(self):
+        """α = E∥/(V/d) ≈ 1.8e-4 — numerically the §1.3 two-capacitor divider."""
+        alpha = conduction_limited_alpha()
+        self.assertGreater(alpha, 1.5e-4)
+        self.assertLess(alpha, 2.2e-4)
+        divider = 0.354e-3 / (0.354e-3 + 1.82)   # C_diel / (C_diel + C_dl), WP §1.3
+        self.assertAlmostEqual(alpha / divider, 1.0, delta=0.15)
+        # the historical Model-3 default sits ~27× above it
+        self.assertAlmostEqual(0.005 / alpha, 27, delta=4)
+
+    def test_consistent_slip_40_microns_per_s(self):
+        """Smoluchowski slip at the screened field ≈ 40 µm/s (vs 21 mm/s unscreened)."""
+        v_eo = smoluchowski_slip(conduction_limited_field())
+        self.assertGreater(v_eo, 3.0e-5)
+        self.assertLess(v_eo, 5.0e-5)
+
+    def test_consistent_peclet_below_unity(self):
+        """Pe ≈ 0.12 < 1 at the consistent slip — diffusion-dominated (WP §4.2)."""
+        pe = peclet_number(smoluchowski_slip(conduction_limited_field()))
+        self.assertLess(pe, 1.0)
+        self.assertAlmostEqual(pe, 0.12, delta=0.04)
+
+    def test_deliverable_thrust_far_below_target(self):
+        """F/A = c_f ρ U v_slip ≈ 0.45 N/m² at the model's own optimistic slip — ~100× below 50 (WP §4.4.4)."""
+        thrust = deliverable_thrust_underway(vessel_speed_m_s=10.0, v_slip_m_s=0.021)
+        self.assertGreater(thrust, 0.40)
+        self.assertLess(thrust, 0.50)
+        self.assertGreater(THRUST_PER_M2 / thrust, 90)
+        # at the conduction-consistent slip the deficit is ~4 more orders
+        consistent = deliverable_thrust_underway(
+            10.0, smoluchowski_slip(conduction_limited_field()))
+        self.assertLess(consistent, 1.0e-3)
+
+    def test_conveyor_belt_ceiling_cm_per_s(self):
+        """U_max ≈ 2·v_slip ≈ 4 cm/s at the optimistic slip — the Hansen-vehicle scale (WP §4.4.4)."""
+        u_max = conveyor_belt_ceiling(0.021)
+        self.assertAlmostEqual(u_max, 0.042, delta=0.001)
+        # same order as the only EO-propelled vehicle in the literature (2.2 cm/s)
+        self.assertLess(u_max / 0.022, 10)
+        self.assertGreater(u_max / 0.022, 0.1)
+        # ITTC-57 c_f at the reference hull is sane (sanity for the thrust formula)
+        self.assertAlmostEqual(ittc57_friction_coefficient(10.0, 10.0), 0.0021, delta=0.0003)
 
 
 if __name__ == "__main__":

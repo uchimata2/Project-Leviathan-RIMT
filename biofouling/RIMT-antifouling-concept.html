@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RIMT Active Anti-Biofouling Hull Skin -- Concept Note (B-01)</title>
+
+  <!-- MathJax -- renders LaTeX math in the browser -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath:  [['$', '$']],
+        displayMath: [['$$', '$$']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script','noscript','style','textarea','pre'] }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+
+  <style>
+    /* ---- Page layout ---- */
+    /* Page numbering uses CSS Paged Media @bottom-center.  In Chrome's
+       print dialog, enable "Headers and footers" so margin boxes render;
+       the empty top/bottom boxes below override Chrome's default URL/title
+       headers, leaving only the centered page counter. */
+    @page {
+      size: A4;
+      margin: 25mm 20mm 25mm 20mm;
+      @top-left     { content: ""; }
+      @top-center   { content: ""; }
+      @top-right    { content: ""; }
+      @bottom-left  { content: ""; }
+      @bottom-right { content: ""; }
+      @bottom-center {
+        content: "Page " counter(page) " of " counter(pages);
+        font-family: "Times New Roman", Times, serif;
+        font-size: 9pt;
+        color: #666;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 11pt;
+      line-height: 1.6;
+      color: #111;
+      max-width: 170mm;
+      margin: 0 auto;
+      padding: 10mm 0;
+    }
+
+    /* ---- Title block ---- */
+    h1 {
+      font-size: 16pt;
+      font-weight: bold;
+      text-align: center;
+      margin-bottom: 4pt;
+    }
+    /* Metadata block directly under the H1 title (author/date/version/...).
+       Left-aligned, slightly smaller than body, line-height tight so that
+       the stacked <br>-separated lines read as a compact author block. */
+    h1 + p {
+      text-align: left;
+      font-size: 10pt;
+      color: #333;
+      line-height: 1.4;
+      margin-top: 8pt;
+      margin-bottom: 12pt;
+    }
+
+    /* ---- Section headings ---- */
+    h2 {
+      font-size: 13pt;
+      font-weight: bold;
+      border-bottom: 1px solid #aaa;
+      padding-bottom: 2pt;
+      margin-top: 18pt;
+      page-break-after: avoid;
+    }
+    h3 {
+      font-size: 11pt;
+      font-weight: bold;
+      margin-top: 12pt;
+      page-break-after: avoid;
+    }
+
+    /* ---- Abstract ---- */
+    h2#abstract + p,
+    h2:first-of-type + p {
+      margin: 8pt 12mm;
+      font-size: 10pt;
+    }
+
+    /* ---- Keywords ---- */
+    p strong:first-child {
+      font-weight: bold;
+    }
+
+    /* ---- Tables ---- */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.5pt;
+      margin: 10pt 0;
+      page-break-inside: avoid;
+    }
+    th {
+      background: #e8e8e8;
+      border: 1px solid #999;
+      padding: 4pt 6pt;
+      text-align: left;
+      font-weight: bold;
+    }
+    td {
+      border: 1px solid #bbb;
+      padding: 3pt 6pt;
+      vertical-align: top;
+    }
+    tr:nth-child(even) td {
+      background: #f7f7f7;
+    }
+
+    /* ---- Code / equations ---- */
+    pre, code {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 9pt;
+      background: #f4f4f4;
+      padding: 2pt 4pt;
+      border-radius: 2px;
+    }
+    pre {
+      padding: 8pt;
+      overflow-x: auto;
+      page-break-inside: avoid;
+    }
+
+    /* ---- Horizontal rules ---- */
+    hr {
+      border: none;
+      border-top: 1px solid #ccc;
+      margin: 12pt 0;
+    }
+
+    /* ---- Blockquotes ---- */
+    blockquote {
+      border-left: 3px solid #aaa;
+      margin: 8pt 0 8pt 12pt;
+      padding: 4pt 8pt;
+      color: #444;
+      font-style: italic;
+    }
+
+    /* ---- Figures ---- */
+    figure {
+      margin: 10pt 0;
+      text-align: center;
+      page-break-inside: avoid;
+    }
+    figcaption {
+      font-size: 10pt;
+      color: #444;
+      margin-top: 4pt;
+      text-align: left;
+    }
+
+    /* ---- Print overrides ---- */
+    @media print {
+      body { padding: 0; }
+      h2, h3 { page-break-after: avoid; }
+      p, li { orphans: 3; widows: 3; }
+      table { page-break-inside: avoid; }
+      a { color: #111; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+
+<h1>RIMT Active Anti-Biofouling Hull Skin — Concept Note (B-01)</h1>
+<p><strong>The surviving application of the RIMT hardware stack</strong><br>
+<strong>Author:</strong> Gábor Szabó<br>
+<strong>Date:</strong> 2026-06-23<br>
+<strong>Status:</strong> Concept note — <em>hypothesised application, not a validated result</em><br>
+<strong>Companion to:</strong> <a href="../whitepaper/RIMT-whitepaper.md">RIMT Whitepaper v2.0 — <em>Proposal and Analytical Falsification</em></a> (§5.1, §6)<br>
+<strong>License:</strong> CC BY-SA 4.0 International<br>
+<strong>DOI:</strong> <a href="https://doi.org/10.5281/zenodo.20361267">10.5281/zenodo.20361267</a> (concept, always-latest)</p>
+<hr />
+<h2>Summary</h2>
+<p>The RIMT propulsion concept was falsified analytically (whitepaper §4.1, §4.4.4): at the 2 MHz carrier seawater is a conductor, so the driving field is screened to ≈ 2 kV/m and the physically consistent electrokinetic coupling is α ≈ 1.8×10⁻⁴; and even granting the model's own optimistic slip, electro-osmosis delivers only wake-export thrust (≈ 0.45 N·m⁻²) under a hull-area-independent speed ceiling U_max ≈ 2·v_slip of centimetres per second. <strong>Propulsion at ship scale is closed.</strong></p>
+<p>This note records what is <em>not</em> closed. The same engineered hardware — a dielectric-coated micro-electrode lattice driven at MHz frequencies — is, if anything, <strong>over-specified</strong> for a different and economically meaningful job: <strong>actively suppressing the early stages of marine bio-fouling on the hull surface.</strong> This application is designated <strong>B-01</strong> in the falsification audit (<code>control/audits/RIMT09-audit-report.md</code>). It does not depend on deliverable thrust, it operates in a <strong>W·m⁻²</strong> power regime rather than the <strong>kW·m⁻²</strong> propulsion never delivered, and the two arguments that falsified propulsion do not bear on it. It remains a hypothesis with a clearly defined, low-cost gating experiment.</p>
+<h2>1. The problem worth solving</h2>
+<p>Marine bio-fouling — the sequential colonisation of any submerged surface by dissolved organic conditioning films, then primary bacterial biofilm, then diatoms, then macro-foulers (barnacles, mussels) — is one of the largest avoidable energy costs in shipping. Fouling increases hull drag and imposes industry fuel costs of order <strong>&#36;30 billion per year</strong>, with <strong>up to 40 %</strong> per-vessel fuel penalties on heavily fouled hulls. Conventional mitigations are biocidal coatings (with their own environmental and regulatory cost) and periodic mechanical cleaning or drydocking. An <strong>active, solid-state, biocide-free hull skin that suppresses fouling at its earliest stage</strong> is therefore a target of independent commercial value — even with no propulsion claim attached.</p>
+<h2>2. The proposition (B-01)</h2>
+<p>Operate the RIMT tile hardware <strong>not as a propulsor but as an active anti-fouling surface.</strong> The electrode lattice and its driver remain as designed; only the operating objective changes — from "ratchet ions for thrust" (falsified) to "agitate the interface enough to prevent biofilm precursors from settling" (the surviving function).</p>
+<h2>3. Mechanism</h2>
+<p>Two reinforcing effects, both intrinsic to the device's operating principle and both independent of net thrust:</p>
+<ol>
+<li>
+<p><strong>MHz tangential AC-field adhesion disruption.</strong> High-frequency oscillating electric fields at a surface are reported to interfere with the protein-conditioning and bacterial-adhesion stages that precede stable biofilm formation. The effect is documented across the kHz–MHz range and, relevantly for RIMT, is observed at MHz frequencies: in the cited literature a 10 MHz field reduced <em>Staphylococcus aureus</em> biofilm to below 60 % of controls within hours, and AC polarisation in the kHz range outperformed DC polarisation at preventing settlement [1, 2]. RIMT's engineered carrier window (2–5 MHz) sits squarely in this regime.</p>
+</li>
+<li>
+<p><strong>Interfacial micro-agitation.</strong> The ratcheting ion sheath produces a local shear stress at the Electrical Double Layer (EDL) slip plane. Even at the conduction-screened operating point — a tangential field of order ≈ 2 kV·m⁻¹ and a slip of order ≈ 40 µm·s⁻¹ — this micro-agitation is of the right order to disturb the quiescent near-wall micro-environment that early biofilm formation requires. Crucially, <strong>this is exactly the regime conduction screening leaves available</strong> (whitepaper §4.1): the screening that defeats propulsion does not defeat micro-scale interfacial agitation, because agitation does not require deliverable momentum.</p>
+</li>
+</ol>
+<h2>4. Why it survives the falsification</h2>
+<p>The two first-order arguments that closed the propulsion case do not touch B-01:</p>
+<table>
+<thead>
+<tr>
+<th>Falsification argument (propulsion)</th>
+<th>Bearing on B-01 (anti-fouling)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Conduction screening</strong> caps the coupling at α ≈ 1.8×10⁻⁴ and the slip at ≈ 40 µm·s⁻¹</td>
+<td><strong>Not fatal.</strong> Adhesion disruption needs an <em>agitated interface</em>, not a large coupling. The screened field and µm·s⁻¹ slip are of the right order for the near-wall micro-environment.</td>
+</tr>
+<tr>
+<td><strong>Conveyor-belt ceiling</strong> caps deliverable thrust at the wake export (≈ 0.45 N·m⁻²), U_max ≈ 2·v_slip</td>
+<td><strong>Irrelevant.</strong> B-01 makes no thrust or speed claim; momentum export is not the quantity of interest.</td>
+</tr>
+</tbody>
+</table>
+<p>The decisive point is <strong>power scale.</strong> Propulsion required delivering of order <strong>kW·m⁻²</strong> of useful mechanical power across the hull — which the physics denies. Anti-fouling requires only enough interfacial electrical agitation to perturb a settling micro-organism: a <strong>W·m⁻²-class duty</strong>. The hardware that cannot meet the propulsion budget meets the anti-fouling budget with margin to spare.</p>
+<h2>5. What the existing hardware gives for free</h2>
+<p>B-01 reuses the entire engineered stack with no new components:</p>
+<ul>
+<li><strong>Interdigitated electrode lattice</strong> (finger width 10 µm, gap 5 µm, pattern wavelength 30 µm) — the field applicator.</li>
+<li><strong>500 nm Ta₂O₅ ALD dielectric</strong> — chloride-stable, Faradaic-blocking; keeps the skin biocide-free and non-electrolytic in normal operation.</li>
+<li><strong>GaN MHz drive</strong> — already designed for the 2–5 MHz window the AC-field effect wants.</li>
+<li><strong>Tile fault isolation</strong> (30 cm × 30 cm tiles, per-tile de-energisation) — graceful degradation across a hull-scale surface.</li>
+<li><strong>Salinity-adaptive drive</strong> (real-time impedance sensing) — maintains the operating point from open ocean to estuary.</li>
+</ul>
+<h2>6. Honest framing and limitations</h2>
+<p>This note inherits the project's falsification posture: <strong>B-01 is a hypothesis, not a demonstrated result.</strong></p>
+<ul>
+<li>The <strong>magnitude</strong> of AC-field fouling suppression on a Ta₂O₅ surface under realistic seawater flow has <strong>not been characterised</strong>; the cited literature is for other materials and quiescent or low-flow conditions.</li>
+<li>An intact 500 nm Ta₂O₅ dielectric <strong>blocks Faradaic current at all operating frequencies by design</strong> — so the skin <strong>cannot</strong> use electrolytic bubble generation as a cleaning mechanism through the intact dielectric. Any active electrolytic cleaning would require a dedicated sacrificial-electrode region with a thinned or deliberately permeable dielectric — a separate design this note does not specify.</li>
+<li>B-01 addresses <strong>prevention of early settlement</strong>, not removal of established macro-fouling.</li>
+<li><strong>Detachment into a standalone project is open and author-gated.</strong> This note keeps the application in-project (per <code>control/PIVOT.md</code> decision 3); whether it becomes its own effort is the author's call.</li>
+</ul>
+<h2>7. The gating experiment</h2>
+<p>The experiment that would test B-01 is far cheaper than the propulsion bench (which the whitepaper retains as a µN-class null-confirmation):</p>
+<blockquote>
+<p><strong>Fouling-rate assay on a driven vs. undriven Ta₂O₅ coupon under marine flow.</strong> Coat two identical electrode coupons with 500 nm ALD Ta₂O₅; drive one at the 2–5 MHz operating point, leave the other passive; expose both to the same natural-seawater flow loop (or field immersion) for a fixed colonisation period; quantify biofilm coverage and adhesion strength (e.g. by fluorescence/biomass assay and a controlled wall-shear detachment test). A statistically significant reduction on the driven coupon would support B-01; a null would close it. No thrust measurement, and no µN-class balance, is required.</p>
+</blockquote>
+<h2>8. Relationship to the main record</h2>
+<p>This note is a forward thread of the falsification record, not a new claim of viability. The propulsion verdict stands: RIMT cannot propel a surface vessel at design speeds. B-01 is offered in the same open posture — a specific, testable, honestly-bounded hypothesis about the one job the engineered hardware can still credibly do. All quantitative claims here are governed by the project's data-sync registry; no historical (v1.2, withdrawn) propulsion figure is asserted as achievable.</p>
+<h2>References</h2>
+<p>The AC electric-field anti-fouling effect this note relies on is documented in the electrical-control-of-biofouling literature. Representative primary and review sources:</p>
+<ol>
+<li>Hong, S. H. <em>et al.</em> "Electrical methods of controlling bacterial adhesion and biofilm on device surfaces." <em>Review of medical-device antifouling by applied electric fields; AC polarisation found more effective than DC, with MHz-range fields reducing biofilm.</em></li>
+<li>"Prevention of <em>Staphylococcus epidermidis</em> biofilm formation using electrical current." <em>Demonstration that low applied electrical current/fields suppress biofilm formation on electrode surfaces</em> (PMC6067010).</li>
+</ol>
+<p><em>(Specific DOIs to be confirmed and added to the whitepaper reference list and <code>validate_all.py</code> citation set when B-01 is developed further; the claims above are cited qualitatively pending that step, consistent with the concept-note status of this document.)</em></p>
+<hr />
+<p><em>Part of the RIMT falsification record · Project Leviathan · CC BY-SA 4.0 · DOI <a href="https://doi.org/10.5281/zenodo.20361267">10.5281/zenodo.20361267</a> (concept, always-latest). This is a concept note describing a hypothesised application; it makes no propulsion claim and no validated anti-fouling claim.</em></p>
+
+</body>
+</html>

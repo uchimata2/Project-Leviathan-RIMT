@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RIMT -- Industry & Investor Brief</title>
+
+  <!-- MathJax -- renders LaTeX math in the browser -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath:  [['$', '$']],
+        displayMath: [['$$', '$$']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script','noscript','style','textarea','pre'] }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+
+  <style>
+    /* ---- Page layout ---- */
+    /* Page numbering uses CSS Paged Media @bottom-center.  In Chrome's
+       print dialog, enable "Headers and footers" so margin boxes render;
+       the empty top/bottom boxes below override Chrome's default URL/title
+       headers, leaving only the centered page counter. */
+    @page {
+      size: A4;
+      margin: 25mm 20mm 25mm 20mm;
+      @top-left     { content: ""; }
+      @top-center   { content: ""; }
+      @top-right    { content: ""; }
+      @bottom-left  { content: ""; }
+      @bottom-right { content: ""; }
+      @bottom-center {
+        content: "Page " counter(page) " of " counter(pages);
+        font-family: "Times New Roman", Times, serif;
+        font-size: 9pt;
+        color: #666;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 11pt;
+      line-height: 1.6;
+      color: #111;
+      max-width: 170mm;
+      margin: 0 auto;
+      padding: 10mm 0;
+    }
+
+    /* ---- Title block ---- */
+    h1 {
+      font-size: 16pt;
+      font-weight: bold;
+      text-align: center;
+      margin-bottom: 4pt;
+    }
+    /* Metadata block directly under the H1 title (author/date/version/...).
+       Left-aligned, slightly smaller than body, line-height tight so that
+       the stacked <br>-separated lines read as a compact author block. */
+    h1 + p {
+      text-align: left;
+      font-size: 10pt;
+      color: #333;
+      line-height: 1.4;
+      margin-top: 8pt;
+      margin-bottom: 12pt;
+    }
+
+    /* ---- Section headings ---- */
+    h2 {
+      font-size: 13pt;
+      font-weight: bold;
+      border-bottom: 1px solid #aaa;
+      padding-bottom: 2pt;
+      margin-top: 18pt;
+      page-break-after: avoid;
+    }
+    h3 {
+      font-size: 11pt;
+      font-weight: bold;
+      margin-top: 12pt;
+      page-break-after: avoid;
+    }
+
+    /* ---- Abstract ---- */
+    h2#abstract + p,
+    h2:first-of-type + p {
+      margin: 8pt 12mm;
+      font-size: 10pt;
+    }
+
+    /* ---- Keywords ---- */
+    p strong:first-child {
+      font-weight: bold;
+    }
+
+    /* ---- Tables ---- */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.5pt;
+      margin: 10pt 0;
+      page-break-inside: avoid;
+    }
+    th {
+      background: #e8e8e8;
+      border: 1px solid #999;
+      padding: 4pt 6pt;
+      text-align: left;
+      font-weight: bold;
+    }
+    td {
+      border: 1px solid #bbb;
+      padding: 3pt 6pt;
+      vertical-align: top;
+    }
+    tr:nth-child(even) td {
+      background: #f7f7f7;
+    }
+
+    /* ---- Code / equations ---- */
+    pre, code {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 9pt;
+      background: #f4f4f4;
+      padding: 2pt 4pt;
+      border-radius: 2px;
+    }
+    pre {
+      padding: 8pt;
+      overflow-x: auto;
+      page-break-inside: avoid;
+    }
+
+    /* ---- Horizontal rules ---- */
+    hr {
+      border: none;
+      border-top: 1px solid #ccc;
+      margin: 12pt 0;
+    }
+
+    /* ---- Blockquotes ---- */
+    blockquote {
+      border-left: 3px solid #aaa;
+      margin: 8pt 0 8pt 12pt;
+      padding: 4pt 8pt;
+      color: #444;
+      font-style: italic;
+    }
+
+    /* ---- Figures ---- */
+    figure {
+      margin: 10pt 0;
+      text-align: center;
+      page-break-inside: avoid;
+    }
+    figcaption {
+      font-size: 10pt;
+      color: #444;
+      margin-top: 4pt;
+      text-align: left;
+    }
+
+    /* ---- Print overrides ---- */
+    @media print {
+      body { padding: 0; }
+      h2, h3 { page-break-after: avoid; }
+      p, li { orphans: 3; widows: 3; }
+      table { page-break-inside: avoid; }
+      a { color: #111; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+
+<h1>RIMT — Industry &amp; Investor Brief</h1>
+<p><strong>A solid-state marine propulsion concept at Technology Readiness Level 2 (analytical proof-of-concept).</strong>
+<strong>Author:</strong> Gábor Szabó (independent researcher)<br>
+<strong>Version:</strong> 1.2 · <strong>Date:</strong> 2026-06-02<br>
+<strong>License:</strong> CC BY-SA 4.0 International<br>
+<strong>DOI (concept, always-latest):</strong> <a href="https://doi.org/10.5281/zenodo.20361267">10.5281/zenodo.20361267</a><br>
+<strong>Full disclosure:</strong> <a href="../whitepaper/RIMT-whitepaper.md">whitepaper</a> · <a href="../critique/RIMT-adversarial-critique.md">adversarial critique</a> · <a href="../comparison/RIMT-vs-conventional-comparison.md">comparison</a></p>
+<blockquote>
+<p><strong>Read this first.</strong> RIMT is an openly-published <em>hypothesis</em>, not a product or a validated result. No laboratory prototype has been built. The headline efficiency and thrust-density figures are first-order analytical upper bounds, conditional on parameters that have <strong>not</strong> been measured in seawater. This brief exists so a commercial reader can weigh the opportunity <em>and</em> the falsification risk honestly — and decide whether the one cheap experiment that would settle it is worth funding. We red-teamed our own idea (the companion critique) and will publish a negative result if the measurement goes against us.</p>
+</blockquote>
+<hr />
+<h2>1. What it is, in one paragraph</h2>
+<p>Resonant Ionic Momentum Transfer (RIMT) proposes turning the entire wetted hull of a vessel into a distributed, <strong>solid-state engine with no moving parts</strong>. A MHz-frequency asymmetric travelling-wave voltage, applied through a sub-surface micro-electrode lattice and driven by GaN wide-bandgap power electronics, "ratchets" the seawater's natural Na⁺/Cl⁻ ions along the hull; their viscous coupling to the water generates thrust. Operating in a ~2–5 MHz <em>Faradaic-suppression</em> band, plus an intact 500 nm dielectric overcoat, is intended to inhibit electrolysis without the heavy magnets of a magnetohydrodynamic (MHD) drive — the architecture that limited the Yamato-1 demonstrator (design max 8 kn, achieved 6.6 kn).</p>
+<h2>2. Why a marine reader might care</h2>
+<table>
+<thead>
+<tr>
+<th>Market driver</th>
+<th>Figure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Biofouling fuel-cost burden, industry-wide</td>
+<td><strong>~&#36;30 B/yr</strong>; up to <strong>40 %</strong> fuel penalty, up to <strong>55 %</strong> emissions rise on heavily-fouled hulls</td>
+</tr>
+<tr>
+<td>Shipping's share of global CO₂</td>
+<td><strong>~3 %</strong>; IMO net-zero target <strong>≈ 2050</strong></td>
+</tr>
+<tr>
+<td>Conventional screw-propeller efficiency ceiling</td>
+<td><strong>~70–72 %</strong> (open-water, best case)</td>
+</tr>
+</tbody>
+</table>
+<p>A no-moving-parts hull drive promises a possible step-change on three axes at once — efficiency, radiated noise, and a <em>hypothesised</em> anti-fouling co-benefit — which is why the concept is worth a careful, sceptical look rather than dismissal.</p>
+<h2>3. The numbers — with their caveats attached</h2>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Modelled value</th>
+<th>Honest status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Efficiency η (optimised, Model 3)</td>
+<td><strong>83 %</strong> tile-boundary at the assumed coupling α = 0.005</td>
+<td>Upper bound, <strong>conditional on α</strong>. Band 52–96 % across α ∈ [0.001, 0.05]; unenhanced first-principles <strong>floor ≈ 17 %</strong>; full battery-to-thrust chain ≈ 80 %</td>
+</tr>
+<tr>
+<td>Efficiency η (un-tuned, Model 2)</td>
+<td>3 %</td>
+<td>Shows fixed-voltage drive is non-viable; adaptive control is essential</td>
+</tr>
+<tr>
+<td>Thrust density</td>
+<td><strong>50 N/m²</strong> (Maxwell-stress route)</td>
+<td>A momentum cross-check gives ~0.1–1 N/m² — an <strong>unresolved 1–2 order-of-magnitude gap</strong> (WP §4.4.4)</td>
+</tr>
+<tr>
+<td>Dielectric loss (tan δ)</td>
+<td>not in the headline budget</td>
+<td>A disclosed sensitivity that alone could pull η toward <strong>≈ 41 %</strong> (WP §4.4.3)</td>
+</tr>
+</tbody>
+</table>
+<p>These are not marketing numbers. The adversarial critique rates the headline thrust-density and efficiency claims <strong>unsupported pending direct measurement</strong> (2 "Fatal-risk" findings of 13), and this brief endorses that reading.</p>
+<h2>4. The investment thesis is the <em>cheapness of falsification</em></h2>
+<p>The single most valuable action this disclosure enables is <strong>one bench experiment</strong> that resolves the two most load-bearing unknowns at once:</p>
+<blockquote>
+<p>A 10 cm × 10 cm dielectric-coated electrode array in 0.6 M salt water, driven by a commercial GaN evaluation board at 2 MHz, with thrust read on a ±10 mN torsion balance. The design thrust density would produce ≈ 0.5 N on the plate; the concentration-suppression counter-hypothesis predicts 5–50 mN. <strong>The two outcomes are an order of magnitude apart — the result is dispositive either way.</strong></p>
+</blockquote>
+<p>A well-instrumented version of this bench programme is informally costed at <strong>order &#36;0.2 M</strong> (WP Appendix D.0). That is a decisive go/no-go gate for a fraction of a seed round — the asymmetry a technical investor looks for: small, bounded spend to convert a TRL-2 hypothesis into either a fundable result or a clean, publishable kill.</p>
+<h2>5. Cost trajectory (speculative, flagged)</h2>
+<p>The two cost drivers at production scale are (i) sub-15 µm electrode patterning on flexible substrate and (ii) 500 nm large-area ALD dielectric — both gated on the maturity of roll-to-roll flexible-electronics and ALD lines now in industrial development. GaN modules are a secondary, already-commoditising cost. A conventional diesel-mechanical drivetrain for a mid-range 20 m vessel runs <strong>~&#36;50 k–&#36;120 k installed</strong>; an order-of-magnitude plausibility figure for a mature-scale SSIH installation is <strong>$\mathcal{O}(10^5)$ USD</strong> — <em>consistent</em> with that range but with <strong>no bottom-up bill of materials yet performed</strong>. First-of-kind units would cost substantially more.</p>
+<h2>6. What would kill it (and we say so up front)</h2>
+<ul>
+<li><strong>Coupling collapse in real seawater.</strong> Induced-charge electrokinetics weakens at high ionic strength; 0.6 M seawater is ~600× past where dilute theory departs. If the effective α sits at the floor, η falls toward ~17 % and thrust density toward the low end of the gap (WP §4.1, §4.4.4).</li>
+<li><strong>Manufacturing yield.</strong> A defect-free 500 nm ALD film at hull scale may demand pinhole densities orders of magnitude beyond what large-area ALD currently reports (WP §3.4).</li>
+<li><strong>Durability &amp; environment.</strong> Dielectric MTBF under marine cycling is unquantified; the baseline design is <strong>not ice-class</strong> (ice abrasion is an area-wide threat).</li>
+<li><strong>Regulatory.</strong> The 2 MHz band sits just below the 2.1875 MHz GMDSS distress frequency — a SOLAS Chapter IV compatibility constraint requiring engineered mitigation (WP §5.4).</li>
+</ul>
+<h2>7. How to engage</h2>
+<p>The work is a <strong>defensive publication</strong> (CC BY-SA 4.0) — free to build on, with attribution and share-alike. The author has no laboratory and explicitly invites partners who do: electrokinetics groups, RF/dielectric metrology labs, marine-materials teams, or an investor willing to fund the <strong>&#36;0.2 M decisive bench test</strong> in Appendix D. The most useful next contribution is a <em>measurement</em> — favourable or not.</p>
+<hr />
+<p><em>All quantitative claims trace to the published whitepaper v1.2 and its data-sync registry; this brief introduces no new numbers. Prepared as an audience-tailored summary of the open RIMT disclosure — see the <a href="../whitepaper/RIMT-whitepaper.md">whitepaper</a> for derivations, assumptions, and references.</em></p>
+
+</body>
+</html>

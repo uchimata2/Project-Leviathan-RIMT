@@ -7,8 +7,16 @@ Usage:
 
 Outputs:
     whitepaper/RIMT-whitepaper.html
-    comparison/RIMT-vs-conventional-comparison.html
-    comparison/RIMT-infographic-data.html
+    critique/RIMT-adversarial-critique.html
+    biofouling/RIMT-antifouling-concept.html
+
+The interactive infographic is NOT in this list: its data package
+(infographic/RIMT-infographic-data.md) is a pure-JSON source consumed by
+infographic/build_infographic.py — there is no print-HTML data package.
+
+The frozen archive/ documents (the superseded v1.2 comparison, the shelved
+briefs) are deliberately NOT in the document list — they must never be
+regenerated. See archive/README.md.
 
 Each generated .html is print-ready: open in Chrome, Ctrl+P, Save as PDF.
 
@@ -39,19 +47,14 @@ DOCUMENTS = [
         "title": "Solid-State Marine Propulsion via Resonant Ionic Momentum Transfer (RIMT)",
     },
     {
-        "md": REPO_ROOT / "comparison" / "RIMT-vs-conventional-comparison.md",
-        "html": REPO_ROOT / "comparison" / "RIMT-vs-conventional-comparison.html",
-        "title": "RIMT vs. Conventional Marine Propulsion -- Comparative Analysis",
-    },
-    {
-        "md": REPO_ROOT / "comparison" / "RIMT-infographic-data.md",
-        "html": REPO_ROOT / "comparison" / "RIMT-infographic-data.html",
-        "title": "RIMT Infographic Data Package",
-    },
-    {
         "md": REPO_ROOT / "critique" / "RIMT-adversarial-critique.md",
         "html": REPO_ROOT / "critique" / "RIMT-adversarial-critique.html",
         "title": "RIMT -- An Adversarial Critique: A Falsification Attempt",
+    },
+    {
+        "md": REPO_ROOT / "biofouling" / "RIMT-antifouling-concept.md",
+        "html": REPO_ROOT / "biofouling" / "RIMT-antifouling-concept.html",
+        "title": "RIMT Active Anti-Biofouling Hull Skin -- Concept Note (B-01)",
     },
 ]
 
@@ -99,7 +102,7 @@ def convert(md_path: Path, html_path: Path, title: str) -> None:
     protected = re.sub(r'\$.+?\$',     stash_math, protected, flags=re.DOTALL)
 
     # 'nl2br' is intentionally excluded -- it breaks the 'tables' extension when
-    # tables appear back-to-back (the comparison document has 16 of them).
+    # tables appear back-to-back (the archived v1.2 comparison document had 16).
     md = markdown.Markdown(extensions=["tables", "fenced_code"])
     body_html = md.convert(protected)
 

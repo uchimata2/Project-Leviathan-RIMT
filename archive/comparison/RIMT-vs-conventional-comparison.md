@@ -1,3 +1,7 @@
+> **⚠️ SUPERSEDED — HISTORICAL DOCUMENT (v1.2, frozen 2026-06-12).** The propulsion concept this comparison is premised on was **analytically falsified** by the project's own follow-up analysis, published as whitepaper v2.0 (*Proposal and Analytical Falsification*): seawater conduction screening pins the EDL coupling at its first-principles divider value (α ≈ 1.8×10⁻⁴), and a wall-jet momentum balance caps deliverable thrust at ≈ 0.45 N m⁻² with a hard speed ceiling of roughly twice the slip velocity (centimetres per second). Every RIMT performance figure in this document — the efficiency headline, the thrust density, the vessel scenario, the cost case, the application landscape — is a **v1.2 model-internal value that did not survive that analysis**. See `../../whitepaper/RIMT-whitepaper.md` (v2.0) and `../../critique/RIMT-adversarial-critique.md` (whose two Fatal-risk objections, §2.1 and §2.3, were confirmed). This document is retained **unmodified below this banner** as part of the project record; it is no longer maintained and must not be cited as a current claim.
+
+---
+
 # Conventional Marine Propulsion vs. Resonant Ionic Momentum Transfer (RIMT)
 ## A Side-by-Side Comparative Analysis
 

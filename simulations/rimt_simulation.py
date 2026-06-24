@@ -32,6 +32,20 @@ mathematical derivations in the SSIH whitepaper (Section 4):
       dielectric, a synchronised wave (0.2 m/s slip), and the §3.3 sawtooth
       form factor in the ohmic loss term, efficiency reaches η ≈ 83 %.
 
+v2.0 NOTE (analytical falsification — WP §4.1 / §4.4.4)
+      The propulsion concept was falsified analytically: seawater conduction
+      screening pins the consistent coupling at α ≈ 1.8e-4 (= the two-capacitor
+      divider; the Model-3 default α = 0.005 is ~27× above it with no
+      mechanism), and a control-volume momentum balance caps deliverable
+      thrust at the wake export (≈0.45 N/m² at the model's own optimistic
+      slip, vs the 50 N/m² target) with a conveyor-belt speed ceiling
+      U_max ≈ 2·v_slip ≈ cm/s. Models 1–3 are retained UNCHANGED as the
+      faithful record of the v1.2 model — their η outputs are model-internal
+      quantities, not performance claims. The falsification helpers near the
+      end of this module (charge_relaxation_frequency, conduction_limited_*,
+      smoluchowski_slip, peclet_number, deliverable_thrust_underway,
+      conveyor_belt_ceiling) compute the v2.0 numbers.
+
 Usage
 -----
     python rimt_simulation.py
@@ -361,7 +375,7 @@ def tuned_performance(
     drive_freq_Hz            : float = 2.0e6,    # §3.3 carrier
     slip_velocity_m_s        : float = 0.2,      # synchronised wave — small residual slip
     electrode_gap_m          : float = 5.0e-6,   # 2× tighter pitch than Model 2 (shorter ohmic path)
-    coupling_alpha           : float = 0.005,    # phenomenological EDL coupling factor — see WP §4.1; must be measured experimentally. Default 0.005 sits near the geometric mid-point of the literature-plausible TWEO range α ∈ [0.001, 0.05]; see WP §4.4.1 for the η-vs-α sensitivity table.
+    coupling_alpha           : float = 0.005,    # phenomenological EDL coupling factor — HISTORICAL model default, retained to reproduce the v1.2 figures. The physically consistent value is ≈1.8e-4 (conduction screening, WP §4.1; see conduction_limited_alpha()), ~27× lower. See WP §4.4.1 for the η-vs-α table.
     sigma_seawater           : float = SIGMA_SEAWATER,  # override for freshwater / brackish testing
     tan_delta                : float = 0.0,      # Ta₂O₅ dielectric loss tangent — DEFAULT-OFF (0.0) so the headline η is unchanged; set > 0 to add the omitted dielectric-heating channel as a disclosed sensitivity (WP §4.4.3 / RIMT04). Literature band 0.002–0.02, candidate nominal 0.01.
 ) -> PerformanceResult:
@@ -388,11 +402,13 @@ def tuned_performance(
     coupling_alpha         : Phenomenological coupling sensitivity parameter —
                              the fraction of the drive voltage that produces
                              useful tangential field at the EDL slip plane.
-                             Default 0.005 — geometric mid-point of the
-                             literature-plausible TWEO range α ∈ [0.001, 0.05].
-                             Treated as a *measured* quantity, not a derived
-                             one; see WP §4.1 for the framing and §4.4.1 for
-                             the η-vs-α sensitivity table.
+                             Default 0.005 is the HISTORICAL v1.2 model value
+                             (geometric mid-point of the dilute-electrolyte
+                             TWEO range α ∈ [0.001, 0.05]), retained so the
+                             published v1.2 figures reproduce exactly. The
+                             physically consistent value at 2 MHz is ≈1.8e-4
+                             — conduction screening, WP §4.1; compute it with
+                             conduction_limited_alpha() — i.e. ~27× lower.
     sigma_seawater         : Bulk seawater conductivity [S m⁻¹]. Default
                              SIGMA_SEAWATER (≈ 4.8 S/m at 35 PSU, 20 °C).
                              Override for brackish (~0.5–2 S/m) or freshwater
@@ -542,9 +558,10 @@ def dielectric_loss_sweep(
     omission. At the candidate nominal tan δ ≈ 0.01 the channel is ≈6.8× the
     counted ohmic loss and η falls from 83 % toward ≈41 % on its own terms.
 
-    All other inputs are held at the Model 3 §3.5 defaults. This is a
-    *disclosure*, not a new headline: the resolved nominal awaits a measured
-    film tan δ (data-gated → v1.3). Cross-checks the standalone analysis in
+    All other inputs are held at the Model 3 §3.5 defaults. The channel stays
+    default-off so the historical v1.2 figures remain exactly reproducible;
+    the headline-revision question was mooted by the v2.0 withdrawal of the
+    propulsion claims (WP §4.4.4). Cross-checks the standalone analysis in
     source/scripts/_dielectric_loss_check.py.
     """
     pts: list[SensitivityPoint] = []
@@ -557,6 +574,157 @@ def dielectric_loss_sweep(
         )
         pts.append(SensitivityPoint(param_name="tan_delta", param_value=td, result=r))
     return pts
+
+
+# ---------------------------------------------------------------------------
+# v2.0 falsification helpers — WP §4.1 (conduction screening) and §4.4.4
+# (wall-jet momentum resolution / conveyor-belt ceiling). RIMT09 audit,
+# applied to the paper in RIMT10. These reproduce the falsification numbers
+# independently re-derived in source/scripts/_rimt09_audit_checks.py.
+# ---------------------------------------------------------------------------
+
+RHO_SEAWATER : float = 1025.0   # kg m⁻³  seawater density (35 PSU, 20 °C)
+
+# §1.3 Model-3 sawtooth-weighted displacement current density, j_rms = K σ_surf f_c.
+# This is the current the dielectric capacitance can supply — the cap on any
+# conduction current in the electrolyte.
+J_RMS_MODEL3 : float = 9.4e3    # A m⁻²  (WP §1.3)
+
+
+def charge_relaxation_frequency(
+    sigma : float = SIGMA_SEAWATER,
+    eps_r : float = EPSILON_R_WATER,
+) -> float:
+    """
+    Charge-relaxation (Maxwell–Wagner) frequency of the electrolyte,
+    f_relax = σ / (2π ε₀ ε_r)  [Hz].
+
+    Above this frequency the liquid responds dielectrically; far below it
+    (RIMT's 2 MHz carrier is ≈540× below) the liquid behaves as a conductor
+    and screens electrostatic fields — the root cause of WP §4.1's
+    conduction-screening result. Seawater: ≈1.08 GHz.
+    """
+    if sigma <= 0:
+        raise ValueError("sigma must be > 0")
+    return sigma / (2.0 * math.pi * EPSILON_0 * eps_r)
+
+
+def conduction_limited_field(
+    j_rms : float = J_RMS_MODEL3,
+    sigma : float = SIGMA_SEAWATER,
+) -> float:
+    """
+    Conduction-limited tangential field E∥ = j/σ  [V m⁻¹] (WP §4.1).
+
+    A conductor supports only the field needed to carry the available
+    current; with the Model-3 capacitively-capped j_rms ≈ 9,400 A m⁻² this
+    is ≈2.0 kV/m — ~540× below the electrostatic V/g estimate of the
+    original proposal.
+    """
+    if sigma <= 0:
+        raise ValueError("sigma must be > 0")
+    return j_rms / sigma
+
+
+def conduction_limited_alpha(
+    e_parallel : float | None = None,
+    drive_voltage_V    : float = 5.31,    # historical Model-3 solved drive (model-internal)
+    coating_thickness_m : float = 0.5e-6,
+) -> float:
+    """
+    The physically consistent small-signal coupling α = E∥ / (V/d) (WP §4.1).
+
+    Evaluates to ≈1.8×10⁻⁴ at the Model-3 design point — numerically the
+    §1.3 two-capacitor divider (≈1.96×10⁻⁴), because both express the same
+    physics: current-limited charging of a blocked interface. The Model-3
+    default α = 0.005 (`tuned_performance`) exceeds this ~27× with no
+    identified mechanism; it is retained only to reproduce the historical
+    v1.2 model.
+    """
+    if e_parallel is None:
+        e_parallel = conduction_limited_field()
+    if drive_voltage_V <= 0 or coating_thickness_m <= 0:
+        raise ValueError("drive_voltage_V and coating_thickness_m must be > 0")
+    return e_parallel / (drive_voltage_V / coating_thickness_m)
+
+
+def smoluchowski_slip(
+    e_parallel : float,
+    zeta_V     : float = 0.030,
+    eps_r      : float = EPSILON_R_WATER,
+    viscosity  : float = VISCOSITY_WATER,
+) -> float:
+    """
+    Smoluchowski electro-osmotic slip v_eo = ε₀ ε_r |ζ| E∥ / µ  [m s⁻¹].
+
+    At the conduction-limited field (≈2 kV/m) this gives ≈40 µm/s — the
+    consistent slip of WP §4.1, versus the ≈21 mm/s unscreened estimate of
+    the original proposal. (ζ = 30 mV is itself a dilute-solution value;
+    at 0.6 M it compresses further, WP §4.1 / ref [15].)
+    """
+    return EPSILON_0 * eps_r * abs(zeta_V) * e_parallel / viscosity
+
+
+def peclet_number(
+    v_eo : float,
+    gap_m : float = 5.0e-6,
+    diffusivity : float = 1.61e-9,
+) -> float:
+    """
+    Interfacial Péclet number Pe = v_eo · L / D (WP §4.2).
+
+    At the consistent slip (≈40 µm/s) Pe ≈ 0.12 < 1: thermal diffusion
+    dominates the directed transport, inverting the Pe ≈ 65 deterministic-
+    control validation of the original proposal.
+    """
+    return v_eo * gap_m / diffusivity
+
+
+def ittc57_friction_coefficient(
+    speed_m_s : float,
+    hull_length_m : float = 10.0,
+    kinematic_viscosity : float = VISCOSITY_WATER / RHO_SEAWATER,
+) -> float:
+    """ITTC-57 flat-plate friction line c_f = 0.075 / (log₁₀ Re − 2)²."""
+    if speed_m_s <= 0 or hull_length_m <= 0:
+        raise ValueError("speed and hull length must be > 0")
+    reynolds = speed_m_s * hull_length_m / kinematic_viscosity
+    return 0.075 / (math.log10(reynolds) - 2.0) ** 2
+
+
+def deliverable_thrust_underway(
+    vessel_speed_m_s : float,
+    v_slip_m_s       : float,
+    hull_length_m    : float = 10.0,
+    rho              : float = RHO_SEAWATER,
+) -> float:
+    """
+    Deliverable thrust density of a slip-surface propulsor underway,
+    F/A ≈ c_f ρ U v_slip  [N m⁻²] (WP §4.4.4, wall-jet / control-volume
+    resolution: electro-osmosis is a velocity boundary condition, and only
+    the wake momentum export is deliverable).
+
+    At U = 10 m/s and the model's own optimistic (unscreened) slip of
+    21 mm/s this is ≈0.45 N m⁻² — ~100× below the withdrawn 50 N m⁻²
+    design target; at the conduction-consistent slip it is ~10⁻³ N m⁻².
+    """
+    c_f = ittc57_friction_coefficient(vessel_speed_m_s, hull_length_m)
+    return c_f * rho * vessel_speed_m_s * v_slip_m_s
+
+
+def conveyor_belt_ceiling(v_slip_m_s: float) -> float:
+    """
+    Conveyor-belt speed ceiling U_max ≈ 2 · v_slip (WP §4.4.4, corollary 1).
+
+    Self-propulsion equilibrium of a slip-surface propulsor — skin-friction
+    drag ½ c_f ρ U² balancing slip thrust c_f ρ U v_slip — gives a maximum
+    speed independent of hull area and friction coefficient. At the model's
+    optimistic slip: ≈4 cm/s, the scale of the only EO-propelled vehicle in
+    the literature (Hansen et al. 2020: 2.2 cm/s).
+    """
+    if v_slip_m_s < 0:
+        raise ValueError("v_slip_m_s must be >= 0")
+    return 2.0 * v_slip_m_s
 
 
 # ---------------------------------------------------------------------------
