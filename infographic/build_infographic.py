@@ -23,6 +23,9 @@ PLACEHOLDER = "__RIMT_DATA__"
 
 KNOWN_TIERS = {"live", "historical", "durable", "external", "hypothesised"}
 
+# Conveyor-belt theorem, WP §4.4.4 corollary 1 as corrected in v2.1: U_max = v_slip.
+CEILING_FACTOR = 1
+
 
 def fail(msg):
     print(f"  [FAIL] {msg}")
@@ -55,14 +58,23 @@ def validate(data, template):
         fail(f"values missing tier/note/src: {bad}")
     checks.append(f"{len(data['values'])} values fully provenanced")
 
-    # 3. conveyor-belt invariant U_max == 2 * v_slip on every ceiling point
+    # 3. conveyor-belt invariant U_max == v_slip on every ceiling point.
+    #    (v2.1 erratum E1: v2.0 enforced a factor of 2, an artefact of a
+    #    linearised force balance; the exact plate balance gives 1.)
     ceil = data["interactions"]["ceiling"]
-    if ceil["theorem_factor"] != 2:
-        fail("ceiling.theorem_factor must be 2 (U_max = 2*v_slip)")
+    if ceil["theorem_factor"] != CEILING_FACTOR:
+        fail(f"ceiling.theorem_factor must be {CEILING_FACTOR} (U_max = v_slip)")
     for p in ceil["points"]:
-        if abs(p["u"] - 2 * p["v_slip"]) > 1e-9:
-            fail(f"ceiling point '{p['name']}' violates U=2*v_slip: {p['u']} vs {2*p['v_slip']}")
-    checks.append(f"U_max=2*v_slip holds on all {len(ceil['points'])} ceiling points")
+        if abs(p["u"] - CEILING_FACTOR * p["v_slip"]) > 1e-12:
+            fail(f"ceiling point '{p['name']}' violates U=v_slip: {p['u']} vs {CEILING_FACTOR * p['v_slip']}")
+    checks.append(f"U_max=v_slip holds on all {len(ceil['points'])} ceiling points")
+
+    # 3b. off-line reference data (machines the ceiling does not bind, drawn
+    #     for scale only) must not claim a slip, or they would read as tests of it
+    for r in ceil.get("references", []):
+        if "v_slip" in r or not r.get("label") or r.get("tier") not in KNOWN_TIERS:
+            fail(f"ceiling reference '{r.get('name')}' must carry u, label, tier and no v_slip")
+    checks.append(f"{len(ceil.get('references', []))} off-line reference(s) carry no slip claim")
 
     # 4. registry discipline: the template must auto-tag historical chips
     #    (the 'htag' mechanism renders the v1.2 marker so no historical value shows bare)

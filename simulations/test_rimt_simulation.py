@@ -41,6 +41,7 @@ from rimt_simulation import (
     conduction_limited_field,
     conduction_limited_alpha,
     smoluchowski_slip,
+    induced_charge_net_slip,
     peclet_number,
     ittc57_friction_coefficient,
     deliverable_thrust_underway,
@@ -534,16 +535,28 @@ class TestFalsificationHelpers(unittest.TestCase):
         self.assertAlmostEqual(0.005 / alpha, 27, delta=4)
 
     def test_consistent_slip_40_microns_per_s(self):
-        """Smoluchowski slip at the screened field ≈ 40 µm/s (vs 21 mm/s unscreened)."""
+        """Slip AMPLITUDE at the screened field ≈ 40 µm/s; the net slip is ≈ 0.7 µm/s (v2.1 erratum E2)."""
         v_eo = smoluchowski_slip(conduction_limited_field())
         self.assertGreater(v_eo, 3.0e-5)
         self.assertLess(v_eo, 5.0e-5)
+        # v2.1 E2: the time-averaged slip is the induced-charge term, ½(ε/µ)·ζ_ind·E∥
+        net = induced_charge_net_slip()
+        self.assertGreater(net, 0.5e-6)
+        self.assertLess(net, 0.9e-6)
+        self.assertGreater(v_eo / net, 40)          # the fundamental sits ~58× below the amplitude
+        # ... and it scales as V², not V
+        self.assertAlmostEqual(
+            induced_charge_net_slip(10.62, conduction_limited_field() * 2.0) / net, 4.0, places=6)
+        with self.assertRaises(ValueError):
+            induced_charge_net_slip(drive_voltage_V=0.0)
 
     def test_consistent_peclet_below_unity(self):
-        """Pe ≈ 0.12 < 1 at the consistent slip — diffusion-dominated (WP §4.2)."""
+        """Pe ≈ 0.12 < 1 at the slip amplitude, ≈ 2e-3 at the net slip — diffusion-dominated (WP §4.2)."""
         pe = peclet_number(smoluchowski_slip(conduction_limited_field()))
         self.assertLess(pe, 1.0)
         self.assertAlmostEqual(pe, 0.12, delta=0.04)
+        pe_net = peclet_number(induced_charge_net_slip())
+        self.assertAlmostEqual(pe_net, 2.0e-3, delta=0.5e-3)
 
     def test_deliverable_thrust_far_below_target(self):
         """F/A = c_f ρ U v_slip ≈ 0.45 N/m² at the model's own optimistic slip — ~100× below 50 (WP §4.4.4)."""
@@ -551,16 +564,32 @@ class TestFalsificationHelpers(unittest.TestCase):
         self.assertGreater(thrust, 0.40)
         self.assertLess(thrust, 0.50)
         self.assertGreater(THRUST_PER_M2 / thrust, 90)
-        # at the conduction-consistent slip the deficit is ~4 more orders
+        # at the ≈40 µm/s slip amplitude the deficit is ~4 more orders
         consistent = deliverable_thrust_underway(
             10.0, smoluchowski_slip(conduction_limited_field()))
         self.assertLess(consistent, 1.0e-3)
+        # v2.1 E2: at the net slip the table row is ≈1.4e-5 N/m²
+        net = deliverable_thrust_underway(10.0, induced_charge_net_slip())
+        self.assertAlmostEqual(net, 1.4e-5, delta=0.3e-5)
 
     def test_conveyor_belt_ceiling_cm_per_s(self):
-        """U_max ≈ 2·v_slip ≈ 4 cm/s at the optimistic slip — the Hansen-vehicle scale (WP §4.4.4)."""
+        """U_max = v_slip ≈ 2 cm/s at the optimistic slip (v2.1 erratum E1; v2.0 printed 2·v_slip)."""
         u_max = conveyor_belt_ceiling(0.021)
-        self.assertAlmostEqual(u_max, 0.042, delta=0.001)
-        # same order as the only EO-propelled vehicle in the literature (2.2 cm/s)
+        self.assertAlmostEqual(u_max, 0.021, delta=1e-9)
+        # the exact plate balance ½c_fρ(U − v_s)|U − v_s| vanishes at U = v_s for any c_f
+        c_f = ittc57_friction_coefficient(10.0, 10.0)
+        self.assertEqual(0.5 * c_f * RHO_SEAWATER * (u_max - 0.021) * abs(u_max - 0.021), 0.0)
+        # at the v2.0 point U = 2·v_s the linearised balance drops a quarter of the bare drag
+        v_s, u_old = 0.021, 0.042
+        bare = 0.5 * c_f * RHO_SEAWATER * u_old ** 2
+        exact_net = 0.5 * c_f * RHO_SEAWATER * (u_old - v_s) ** 2
+        self.assertAlmostEqual(exact_net / bare, 0.25, places=12)
+        # resistance the slip does not relieve lowers the ceiling: v_s / (1 + √φ)
+        self.assertAlmostEqual(conveyor_belt_ceiling(0.021, other_drag_ratio=1.0), 0.0105, delta=1e-9)
+        self.assertLess(conveyor_belt_ceiling(0.021, 0.3), u_max)
+        with self.assertRaises(ValueError):
+            conveyor_belt_ceiling(0.021, other_drag_ratio=-0.1)
+        # still the centimetre-per-second scale
         self.assertLess(u_max / 0.022, 10)
         self.assertGreater(u_max / 0.022, 0.1)
         # ITTC-57 c_f at the reference hull is sane (sanity for the thrust formula)

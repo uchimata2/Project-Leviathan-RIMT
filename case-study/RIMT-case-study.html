@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How an AI-Assisted "Breakthrough" Was Built, Caught and Corrected -- RIMT Case Study</title>
+
+  <!-- MathJax -- renders LaTeX math in the browser -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath:  [['$', '$']],
+        displayMath: [['$$', '$$']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script','noscript','style','textarea','pre'] }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+
+  <style>
+    /* ---- Page layout ---- */
+    /* Page numbering uses CSS Paged Media @bottom-center.  In Chrome's
+       print dialog, enable "Headers and footers" so margin boxes render;
+       the empty top/bottom boxes below override Chrome's default URL/title
+       headers, leaving only the centered page counter. */
+    @page {
+      size: A4;
+      margin: 25mm 20mm 25mm 20mm;
+      @top-left     { content: ""; }
+      @top-center   { content: ""; }
+      @top-right    { content: ""; }
+      @bottom-left  { content: ""; }
+      @bottom-right { content: ""; }
+      @bottom-center {
+        content: "Page " counter(page) " of " counter(pages);
+        font-family: "Times New Roman", Times, serif;
+        font-size: 9pt;
+        color: #666;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 11pt;
+      line-height: 1.6;
+      color: #111;
+      max-width: 170mm;
+      margin: 0 auto;
+      padding: 10mm 0;
+    }
+
+    /* ---- Title block ---- */
+    h1 {
+      font-size: 16pt;
+      font-weight: bold;
+      text-align: center;
+      margin-bottom: 4pt;
+    }
+    /* Metadata block directly under the H1 title (author/date/version/...).
+       Left-aligned, slightly smaller than body, line-height tight so that
+       the stacked <br>-separated lines read as a compact author block. */
+    h1 + p {
+      text-align: left;
+      font-size: 10pt;
+      color: #333;
+      line-height: 1.4;
+      margin-top: 8pt;
+      margin-bottom: 12pt;
+    }
+
+    /* ---- Section headings ---- */
+    h2 {
+      font-size: 13pt;
+      font-weight: bold;
+      border-bottom: 1px solid #aaa;
+      padding-bottom: 2pt;
+      margin-top: 18pt;
+      page-break-after: avoid;
+    }
+    h3 {
+      font-size: 11pt;
+      font-weight: bold;
+      margin-top: 12pt;
+      page-break-after: avoid;
+    }
+
+    /* ---- Abstract ---- */
+    h2#abstract + p,
+    h2:first-of-type + p {
+      margin: 8pt 12mm;
+      font-size: 10pt;
+    }
+
+    /* ---- Keywords ---- */
+    p strong:first-child {
+      font-weight: bold;
+    }
+
+    /* ---- Tables ---- */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.5pt;
+      margin: 10pt 0;
+      page-break-inside: avoid;
+    }
+    th {
+      background: #e8e8e8;
+      border: 1px solid #999;
+      padding: 4pt 6pt;
+      text-align: left;
+      font-weight: bold;
+    }
+    td {
+      border: 1px solid #bbb;
+      padding: 3pt 6pt;
+      vertical-align: top;
+    }
+    tr:nth-child(even) td {
+      background: #f7f7f7;
+    }
+
+    /* ---- Code / equations ---- */
+    pre, code {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 9pt;
+      background: #f4f4f4;
+      padding: 2pt 4pt;
+      border-radius: 2px;
+    }
+    pre {
+      padding: 8pt;
+      overflow-x: auto;
+      page-break-inside: avoid;
+    }
+
+    /* ---- Horizontal rules ---- */
+    hr {
+      border: none;
+      border-top: 1px solid #ccc;
+      margin: 12pt 0;
+    }
+
+    /* ---- Blockquotes ---- */
+    blockquote {
+      border-left: 3px solid #aaa;
+      margin: 8pt 0 8pt 12pt;
+      padding: 4pt 8pt;
+      color: #444;
+      font-style: italic;
+    }
+
+    /* ---- Figures ---- */
+    figure {
+      margin: 10pt 0;
+      text-align: center;
+      page-break-inside: avoid;
+    }
+    figcaption {
+      font-size: 10pt;
+      color: #444;
+      margin-top: 4pt;
+      text-align: left;
+    }
+
+    /* ---- Print overrides ---- */
+    @media print {
+      body { padding: 0; }
+      h2, h3 { page-break-after: avoid; }
+      p, li { orphans: 3; widows: 3; }
+      table { page-break-inside: avoid; }
+      a { color: #111; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+
+<h1>How an AI-Assisted "Breakthrough" Was Built, Caught and Corrected</h1>
+<p><strong>A case study of Project Leviathan (RIMT)</strong><br>
+<strong>Author:</strong> Gábor Szabó<br>
+<strong>Date:</strong> 2026-12-30<br>
+<strong>Version:</strong> 2.1 (first issue; released with the v2.1 erratum)<br>
+<strong>Status:</strong> Closing document of the project<br>
+<strong>Companion to:</strong> <a href="../whitepaper/RIMT-whitepaper.md">RIMT Whitepaper v2.1 — <em>Proposal and Analytical Falsification</em></a><br>
+<strong>License:</strong> CC BY-SA 4.0 International<br>
+<strong>DOI:</strong> <a href="https://doi.org/10.5281/zenodo.20361267">10.5281/zenodo.20361267</a> (concept, always-latest)</p>
+<hr />
+<h2>In plain terms</h2>
+<p>In May 2026 a hobbyist with no physics training, working with AI models, published a design for a ship hull that would move itself through seawater with no moving parts. The paper had equations, simulations, unit tests, figures and a headline efficiency. Nineteen days later the same project showed, with textbook physics, that the idea cannot move a ship. Three months later a second audit found that the <em>correction</em> contained errors of its own.</p>
+<p>Every one of those errors is dated in a public repository. That record is rare, and it is the reason for this document. It answers one practical question: <strong>when a person and an AI model produce a result that looks like a discovery, what goes wrong, and what catches it?</strong></p>
+<p>The short answer is in three sentences. The tools found the fatal error on the first night. The project took nineteen days to believe it. And the correction was trusted more than it had earned.</p>
+<h2>1. What happened</h2>
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Event</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-05-24</td>
+<td>Version 1.0 published: a hull-surface electrokinetic drive, with a first-order model and a headline efficiency.</td>
+</tr>
+<tr>
+<td>2026-05-24, night</td>
+<td>The project's own audit run re-derives the numbers. It finds that the key coupling parameter, derived from first principles, is about 25 times smaller than the value the model assumes.</td>
+</tr>
+<tr>
+<td>2026-06-02</td>
+<td>Version 1.2 published. It discloses the first-principles value as a pessimistic "floor" and keeps the assumed value as the working case. An adversarial critique, commissioned against the project's own interest, is published beside it.</td>
+</tr>
+<tr>
+<td>2026-06-12</td>
+<td>A first-principles audit accepts the "floor" as the answer and adds a second, independent argument. The propulsion concept is falsified.</td>
+</tr>
+<tr>
+<td>2026-06-24</td>
+<td>Version 2.0 published: <em>Proposal and Analytical Falsification</em>.</td>
+</tr>
+<tr>
+<td>2026-09-20 to 21</td>
+<td>A second audit, by an AI model of a different family, re-derives version 2.0. It finds two wrong numbers and one wrong claim.</td>
+</tr>
+<tr>
+<td>2026-12-30</td>
+<td>Two different AI models, run independently on the same closing question, agree: no escape, publish the corrections, close. Version 2.1 is published.</td>
+</tr>
+</tbody>
+</table>
+<p>No hardware was built. The whole cycle cost time and nothing else.</p>
+<h2>2. The error trail</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>The error</th>
+<th>Entered</th>
+<th>Caught</th>
+<th>Caught by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>The coupling between the electrodes and the water was assumed about 25 times too strong. The headline efficiency (a v1.2 model value, withdrawn by v2.0 §4.1) rested on it.</td>
+<td>2026-05-24, v1.0</td>
+<td>Seen 2026-05-24; accepted 2026-06-12</td>
+<td>The project's own audit, the same night; then relabelled a "floor" for nineteen days</td>
+</tr>
+<tr>
+<td>2</td>
+<td>The thrust was computed as a force the water cannot receive: about 100 times too high.</td>
+<td>2026-05-24, v1.0</td>
+<td>Raised 2026-06-02; resolved 2026-06-12</td>
+<td>The adversarial critique, then a momentum balance</td>
+</tr>
+<tr>
+<td>3</td>
+<td>The corrected speed limit was stated as twice the surface slip speed. It is the slip speed itself.</td>
+<td>2026-06-12, by the audit</td>
+<td>2026-09-20</td>
+<td>A model of a different family, re-deriving from the exact force balance</td>
+</tr>
+<tr>
+<td>4</td>
+<td>The corrected slip speed (about 40 micrometres per second) was quoted as a steady flow. It is the size of a back-and-forth motion whose average is zero; the steady part is 20 to 60 times smaller. The original paper had made the same mistake with its own, larger number.</td>
+<td>2026-06-12, by the audit</td>
+<td>2026-09-21</td>
+<td>The same second audit — applying an objection the critique had made, and the paper had accepted in words, since June</td>
+</tr>
+<tr>
+<td>5</td>
+<td>The surviving application (an anti-fouling skin) claimed a stirring effect "of the right order". It is about a hundred times too weak.</td>
+<td>2026-06-12</td>
+<td>2026-09-21</td>
+<td>The second audit, comparing against measured values from the literature</td>
+</tr>
+<tr>
+<td>6</td>
+<td>The same application cited laboratory studies and missed the closest sea experiments, which point to a different design.</td>
+<td>2026-06-12</td>
+<td>2026-12-30</td>
+<td>A literature search in the closing review</td>
+</tr>
+<tr>
+<td>7</td>
+<td>The insulating coating was credited with preventing electrolysis. At the operating frequency the frequency already does that.</td>
+<td>2026-05-24, v1.0</td>
+<td>2026-12-30</td>
+<td>The closing review</td>
+</tr>
+<tr>
+<td>8</td>
+<td>One reference carried a wrong author name.</td>
+<td>2026-06-23</td>
+<td>2026-12-30</td>
+<td>Checking every DOI against the registry before release</td>
+</tr>
+</tbody>
+</table>
+<p>Errors 1 and 2 made the idea look viable. Errors 3 to 6 entered with the correction. Errors 3 to 5 flattered what remained: the limit looked twice as high, the flow tens of times stronger, the surviving application more plausible.</p>
+<h2>3. What the trail shows</h2>
+<p><strong>Finding the error was not the hard part. Accepting it was.</strong> The fatal number was on the page the night of first publication. It was then given a name — a "pessimistic floor" — that let the favourable number stay as the headline. Nothing dishonest happened: the lower value was disclosed, in public, in the abstract. But a disclosed doubt and an accepted result are different things, and the nineteen days between them were spent polishing a paper built on the wrong one.</p>
+<p><strong>The correction introduced new errors, and nobody checked it as hard as the original.</strong> The original claim was attacked by a commissioned critique. The falsification was not. It was a relief, it was the honest outcome, and nobody was asked to break it. Four of the eight errors above entered in that step. A negative result is still a result, and it needs its own red team.</p>
+<p><strong>An objection accepted in words was not carried into the numbers.</strong> The critique's very first point was that the proposed waveform produces no net first-order flow. The paper agreed, changed its wording, and then went on quoting a number computed from exactly that first-order term — for nearly four months, through two releases. Agreeing with a reviewer in prose is not the same as rerunning the arithmetic.</p>
+<p><strong>Tests proved the arithmetic and nothing else.</strong> The simulation had dozens of passing unit tests throughout. They checked that the code computed the model correctly. The model was wrong. Passing tests, a reproducible build and a tidy repository all made the work look more reliable than it was.</p>
+<p><strong>A different model family found what the first could not.</strong> Errors 3, 4 and 5 were found within two days by a model from a different family that was told to re-derive rather than to review. The two closing reviews, run independently, took different routes and agreed on the verdict, which is the best evidence the project has that the verdict is stable. This is consistent with published findings that current models are unreliable verifiers of scientific manuscripts when used alone [1].</p>
+<p><strong>The author could not check the physics, and the process had to carry that.</strong> The author is an IT professional, not a physicist, and could not judge a derivation. What he could do was insist on the things that did the work: a written list of load-bearing assumptions, a critique commissioned in advance, a commitment to publish a negative result, and independent re-audits. Those are process decisions, and they were his.</p>
+<h2>4. Checks that would have caught each error sooner</h2>
+<ol>
+<li><strong>Derive the load-bearing parameter before you assume it.</strong> If a first-principles estimate exists, it is the working value until something measured replaces it. A favourable assumption needs a stated physical reason. (Error 1.)</li>
+<li><strong>Check a force by where the momentum goes.</strong> A thrust that is not matched by momentum carried away in the fluid is not a thrust. (Error 2.)</li>
+<li><strong>Rerun the exact equation at the answer.</strong> The speed limit came from an approximation valid only far from the limit. Substituting the answer back into the unapproximated balance shows the mistake in one line. (Error 3.)</li>
+<li><strong>Ask whether a quoted speed is an average or an amplitude.</strong> For any oscillating drive, write down the time average before quoting a transport number. (Error 4.)</li>
+<li><strong>Compare a claimed effect with a measured threshold, in the same units.</strong> "Of the right order" should be followed by two numbers. (Error 5.)</li>
+<li><strong>Search for the nearest experiment, not the nearest supporting paper.</strong> (Error 6.)</li>
+<li><strong>Ask what each component would change if removed.</strong> (Error 7.)</li>
+<li><strong>Resolve every reference before release.</strong> (Error 8.)</li>
+<li><strong>Audit a correction as hard as the claim it corrects, with a different model family.</strong> (Errors 3, 4 and 5.)</li>
+<li><strong>Decide in advance what result will make you stop, and write it down.</strong> The project did this, and it is why the falsification was published at all.</li>
+</ol>
+<h2>5. What it bought</h2>
+<p>The propulsion idea is dead, and the record says so plainly, with the arithmetic. Anyone evaluating a hull-surface electro-osmotic drive can read why in an afternoon instead of building a test tank. A general limit came out of it — a surface that moves water along itself cannot push a hull faster than that water moves — along with a redirected anti-fouling hypothesis with a cheap test attached. The larger product is the trail in section 2: a complete, dated record of a false result being assembled, defended, abandoned and then corrected again, by a person and AI models working in the open.</p>
+<h2>6. Limits of this account</h2>
+<p>This is one project and one author; it is an account, not a study. The dates come from the repository's commit history and the project's own records. The errors listed are the ones that were found. The version 2.0 record has had two independent closing reviews, and the version 2.1 text one independent check against the working documents; it may still contain errors. No experiment has been run at any point: the falsification is analytical, and the bench test that would confirm it is described in the whitepaper (Appendix D.0) and has not been done. This document was drafted by an AI model on the author's instruction and released under his decision, like the rest of the record.</p>
+<h2>References</h2>
+<ol>
+<li>Son, G., Hong, J., Fan, H., Nam, H., Ko, H., Lim, S., Song, J., Choi, J., Paulo, G., Yu, Y., &amp; Biderman, S. (2025). When AI co-scientists fail: SPOT — a benchmark for automated verification of scientific research. arXiv:2505.11855. https://arxiv.org/abs/2505.11855 — A set of 83 published papers with 91 errors serious enough for an erratum or retraction, used to test language models as verifiers. <em>(Read as an abstract.)</em></li>
+</ol>
+<hr />
+<p><em>Part of the RIMT falsification record · Project Leviathan · CC BY-SA 4.0 · DOI <a href="https://doi.org/10.5281/zenodo.20361267">10.5281/zenodo.20361267</a> (concept, always-latest).</em></p>
+
+</body>
+</html>

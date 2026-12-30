@@ -9,6 +9,7 @@ Outputs:
     whitepaper/RIMT-whitepaper.html
     critique/RIMT-adversarial-critique.html
     biofouling/RIMT-antifouling-concept.html
+    case-study/RIMT-case-study.html
 
 The interactive infographic is NOT in this list: its data package
 (infographic/RIMT-infographic-data.md) is a pure-JSON source consumed by
@@ -55,6 +56,11 @@ DOCUMENTS = [
         "md": REPO_ROOT / "biofouling" / "RIMT-antifouling-concept.md",
         "html": REPO_ROOT / "biofouling" / "RIMT-antifouling-concept.html",
         "title": "RIMT Active Anti-Biofouling Hull Skin -- Concept Note (B-01)",
+    },
+    {
+        "md": REPO_ROOT / "case-study" / "RIMT-case-study.md",
+        "html": REPO_ROOT / "case-study" / "RIMT-case-study.html",
+        "title": "How an AI-Assisted \"Breakthrough\" Was Built, Caught and Corrected -- RIMT Case Study",
     },
 ]
 

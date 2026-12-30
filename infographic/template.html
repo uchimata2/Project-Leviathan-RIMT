@@ -264,7 +264,7 @@ document.addEventListener('DOMContentLoaded',function(){
       '<p class="tagline lead pub">'+CH.hero.lead_public+'</p>'+
       '<p class="tagline lead tech">'+CH.hero.lead_technical+'</p>'+
       '<div class="badges">'+
-        '<span class="badge live">Analytical companion · v2.0</span>'+
+        '<span class="badge live">Analytical companion · v2.1</span>'+
         '<span class="badge">Openly red-teamed</span>'+
         '<span class="badge">CC BY-SA 4.0</span>'+
       '</div>'+
@@ -357,22 +357,22 @@ document.addEventListener('DOMContentLoaded',function(){
     '<p class="cap">Salt water is full of free ions. Wiggle a field at '+c('carrier')+' and they rearrange about '+c('screen_ratio')+' faster than it changes — cancelling it, like a Faraday cage that rebuilds itself every nanosecond (its charge-relaxation frequency is '+c('relax_freq')+'). Only millivolts of the drive ever reach along the hull, and every number downstream collapses with it.</p>'+
     '<canvas id="cage" height="150"></canvas>'+
     '<div class="casc" id="cascade"></div>'+
-    '<p class="cap" style="margin-top:14px">Red = the v1.2 working value; teal = the conduction-consistent value. Bars are clipped to stay visible — the printed numbers and factors are the real ones. Expressed in the model’s own coupling, the consistent α is '+c('alpha_live')+' — the two-capacitor divider the paper had already disclosed as a “floor”.</p>'+
+    '<p class="cap" style="margin-top:14px">Red = the v1.2 working value; teal = the conduction-consistent value (for slip and Péclet number, the net, time-averaged value). Bars are clipped to stay visible — the printed numbers and factors are the real ones. Expressed in the model’s own coupling, the consistent α is '+c('alpha_live')+' — numerically the two-capacitor divider the paper had already disclosed as a “floor” (in seawater the two happen to coincide).</p>'+
     '</div>'+
     // ceiling
     '<div class="panel"><h3>Result 2 — the conveyor-belt ceiling</h3>'+
-    '<p class="cap">Suppose the field survived. Electro-osmosis still doesn’t push water like a propeller — it sets the speed of a film thinner than a nanometre, like a conveyor belt at the hull. A momentum balance says you only keep what leaves in the wake, and a hull can’t be driven much faster than its own belt: '+c('umax')+', no matter how many tiles you add. <b>Crank the belt:</b></p>'+
+    '<p class="cap">Suppose the field survived. Electro-osmosis still doesn’t push water like a propeller — it sets the speed of a film thinner than a nanometre, like a conveyor belt at the hull. A momentum balance says you only keep what leaves in the wake, and a hull can’t be driven faster than its own belt: '+c('umax')+', no matter how many tiles you add. <b>Crank the belt:</b></p>'+
     '<canvas id="belt" height="170"></canvas>'+
     '<div class="controls">'+
-      '<div class="ctl"><label>Belt slip speed v_slip <b id="vsOut">2.0 cm/s</b></label><input type="range" id="vs" min="0.00004" max="5" step="0.00001" value="0.021"></div>'+
-      '<div class="readout">Top hull speed U_max = <span class="bigreadout" id="umaxOut">4 cm/s</span></div>'+
+      '<div class="ctl"><label>Belt slip speed v_slip <b id="vsOut">2.0 cm/s</b></label><input type="range" id="vs" min="0.00004" max="10" step="0.00001" value="0.021"></div>'+
+      '<div class="readout">Top hull speed U_max = <span class="bigreadout" id="umaxOut">2.1 cm/s</span></div>'+
     '</div>'+
-    '<p class="cap">Every slip-surface propulsor lives on the line U_max ≈ 2·v_slip. Both RIMT operating points sit at centimetres per second or below; the only electro-osmotic vehicle ever built (Hansen’s 5 kg UUV, '+c('hansen')+') sits right on it. The withdrawn '+c('thrust_target')+' design target needed a belt at ≈5 m/s — a '+c('volt_700kv')+' drive, thousands of times the coating’s breakdown.</p>'+
+    '<p class="cap">Every external slip surface lives on or below the line U_max = v_slip. Both RIMT operating points sit at centimetres per second or below. The only electro-osmotic vehicle ever built (Hansen’s 5 kg UUV, '+c('hansen')+') is a different machine — a ducted thruster, which this ceiling does not bind — so it is drawn as a dashed line for scale only. The withdrawn '+c('thrust_target')+' design target needed a belt at 10 m/s — a '+c('volt_design')+' drive, thousands of times the coating’s breakdown. <i>Version 2.0 of this page drew the line at twice the slip; the exact balance gives the slip itself.</i></p>'+
     '<div id="ceilingChart" class="chartbox"></div>'+
     '<p class="sub" style="margin-top:10px">Deliverable thrust, granting the model’s own optimistic slip, is '+c('thrust_deliv')+' — about 110× below the target — and the hoped-for drag co-benefit is the same expression, bounded at '+c('drag_bound')+'. Two independent arguments, each on its own fatal to the ship-scale case.</p>'+
     '</div>'+
     '<div class="panel"><h3>Can any lever escape the ceiling?</h3>'+
-    '<p class="cap">The disclosed design has five knobs you might pull to try to beat the conveyor-belt ceiling. Pick one — each fails to close the ~250× gap to the 10 m/s design speed within the disclosed envelope.</p>'+
+    '<p class="cap">There are seven routes you might try to beat the conveyor-belt ceiling: five knobs of the disclosed design and two changes to it. Pick one — each fails to close the ~500× gap to the 10 m/s design speed.</p>'+
     '<div class="escbtns" id="escBtns"></div>'+
     '<div class="escbox" id="escBox"></div>'+
     '</div></div>';
@@ -673,7 +673,8 @@ document.addEventListener('DOMContentLoaded',function(){
     size();window.addEventListener('resize',size);
     var off=0,hullx=0;
     function fmt(v){return v>=1?v.toFixed(2)+' m/s':v>=0.01?(v*100).toFixed(1)+' cm/s':v>=1e-4?(v*1000).toFixed(2)+' mm/s':(v*1e6).toFixed(0)+' µm/s';}
-    function val(){var v=parseFloat(vs.value);vsO.textContent=fmt(v);uO.textContent=fmt(2*v);return v;}
+    var beltFactor=DATA.interactions.ceiling.theorem_factor;
+    function val(){var v=parseFloat(vs.value);vsO.textContent=fmt(v);uO.textContent=fmt(beltFactor*v);return v;}
     vs.addEventListener('input',val);
     var raf;
     function draw(){var w=cv.clientWidth,h=170,v=parseFloat(vs.value);val();
@@ -686,7 +687,7 @@ document.addEventListener('DOMContentLoaded',function(){
       for(var x=-54+off;x<w;x+=54){cx.beginPath();cx.moveTo(x,beltY);cx.lineTo(x+12,beltY+30);cx.stroke();}
       cx.strokeStyle='#7C92A3';cx.strokeRect(0,beltY,w,30);
       cx.fillStyle='#566169';cx.font='600 11px IBM Plex Mono, monospace';cx.fillText('EDL "belt" — <1 nm thick, slips at v_slip',10,beltY+19);
-      // hull block riding on top, capped at 2v
+      // hull block riding on top, capped at the belt speed
       if(!reduce)hullx=(hullx+speed*0.4)%(w+120)-120;
       var hw=130;
       cx.fillStyle='#bcd3e0';cx.strokeStyle='#7fa6bd';cx.lineWidth=2;
@@ -694,7 +695,7 @@ document.addEventListener('DOMContentLoaded',function(){
       cx.fillStyle='#1F2A30';cx.font='600 12px Inter, sans-serif';cx.fillText('hull',hullx+hw/2-14,beltY-20);
       // arrows
       cx.fillStyle='#2BA89B';cx.font='600 13px IBM Plex Mono, monospace';
-      cx.fillText('U_max = 2·v_slip',w/2-60,28);
+      cx.fillText('U_max = v_slip',w/2-54,28);
       raf=requestAnimationFrame(draw);}
     new IntersectionObserver(function(e){e.forEach(function(en){if(en.isIntersecting){if(!raf)draw();}else{cancelAnimationFrame(raf);raf=0;}});},{threshold:.2}).observe(cv);
   }
@@ -704,16 +705,19 @@ document.addEventListener('DOMContentLoaded',function(){
     var box=document.getElementById('ceilingChart');if(!box||!window.echarts)return;
     var ch=echarts.init(box);
     var pts=DATA.interactions.ceiling.points, f=DATA.interactions.ceiling.theorem_factor;
-    var line=[]; for(var e=-5;e<=1.1;e+=0.25){var x=Math.pow(10,e);line.push([x,f*x]);}
+    var line=[]; for(var e=-7;e<=1.4;e+=0.25){var x=Math.pow(10,e);line.push([x,f*x]);}
     var tcol={live:'#2BA89B',external:'#7E8C97',historical:'#D9745F'};
-    var scatter=pts.map(function(p){return {value:[p.v_slip,p.u],name:p.name,label:{show:true,formatter:p.label,position:'right',fontSize:11,color:'#1F2A30'},itemStyle:{color:tcol[p.tier]}};});
+    var marks=[{yAxis:DATA.interactions.ceiling.design_speed,lineStyle:{color:'#D9745F',type:'dashed'},label:{formatter:'10 m/s design speed — withdrawn',color:'#D9745F',fontSize:11,position:'insideStartTop'}}];
+    (DATA.interactions.ceiling.references||[]).forEach(function(r){marks.push({yAxis:r.u,lineStyle:{color:tcol[r.tier]||'#7E8C97',type:'dashed'},label:{formatter:r.label,color:tcol[r.tier]||'#7E8C97',fontSize:11,position:'insideStartTop'}});});
+    var scatter=pts.map(function(p){return {value:[p.v_slip,p.u],name:p.name,label:{show:true,formatter:p.label,position:'bottom',offset:[30,2],fontSize:11,color:'#1F2A30'},itemStyle:{color:tcol[p.tier]}};});
+    function axfmt(v){return v>=0.01?String(v):v.toExponential(0);}
     ch.setOption({
       grid:{left:64,right:120,top:30,bottom:50},
       tooltip:{formatter:function(o){return (o.data.name||'')+'<br/>v_slip '+o.data.value[0]+' → U '+o.data.value[1]+' m/s';}},
-      xAxis:{type:'log',name:'belt slip v_slip (m/s)',nameLocation:'middle',nameGap:32,min:1e-5,max:10,axisLabel:{fontFamily:'IBM Plex Mono'}},
-      yAxis:{type:'log',name:'max vessel speed U_max (m/s)',nameLocation:'middle',nameGap:46,min:1e-5,max:20,axisLabel:{fontFamily:'IBM Plex Mono'}},
+      xAxis:{type:'log',name:'belt slip v_slip (m/s)',nameLocation:'middle',nameGap:32,min:1e-7,max:25,axisLabel:{fontFamily:'IBM Plex Mono',formatter:axfmt}},
+      yAxis:{type:'log',name:'max vessel speed U_max (m/s)',nameLocation:'middle',nameGap:46,min:1e-7,max:25,axisLabel:{fontFamily:'IBM Plex Mono',formatter:axfmt}},
       series:[
-        {type:'line',data:line,showSymbol:false,lineStyle:{color:'#2BA89B',width:2},name:'U_max = 2·v_slip',markLine:{silent:true,symbol:'none',data:[{yAxis:DATA.interactions.ceiling.design_speed,lineStyle:{color:'#D9745F',type:'dashed'},label:{formatter:'10 m/s design speed — withdrawn',color:'#D9745F',fontSize:11}}]}},
+        {type:'line',data:line,showSymbol:false,lineStyle:{color:'#2BA89B',width:2},name:'U_max = v_slip',markLine:{silent:true,symbol:'none',data:marks}},
         {type:'scatter',data:scatter,symbolSize:13}
       ]
     });

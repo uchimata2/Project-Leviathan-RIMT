@@ -39,12 +39,23 @@ v2.0 NOTE (analytical falsification — WP §4.1 / §4.4.4)
       mechanism), and a control-volume momentum balance caps deliverable
       thrust at the wake export (≈0.45 N/m² at the model's own optimistic
       slip, vs the 50 N/m² target) with a conveyor-belt speed ceiling
-      U_max ≈ 2·v_slip ≈ cm/s. Models 1–3 are retained UNCHANGED as the
+      U_max = v_slip ≈ cm/s. Models 1–3 are retained UNCHANGED as the
       faithful record of the v1.2 model — their η outputs are model-internal
       quantities, not performance claims. The falsification helpers near the
       end of this module (charge_relaxation_frequency, conduction_limited_*,
-      smoluchowski_slip, peclet_number, deliverable_thrust_underway,
-      conveyor_belt_ceiling) compute the v2.0 numbers.
+      smoluchowski_slip, induced_charge_net_slip, peclet_number,
+      deliverable_thrust_underway, conveyor_belt_ceiling) compute the
+      falsification numbers.
+
+v2.1 NOTE (erratum — WP "Changes in Version 2.1", items E1 and E2)
+      E1: the conveyor-belt ceiling is U_max = v_slip, not 2·v_slip; the
+      factor 2 of v2.0 came from a linearised force balance.
+      E2: the ≈40 µm/s Smoluchowski value is the AMPLITUDE of an oscillating
+      slip whose time average is zero behind a blocking coating; the net
+      slip is the induced-charge travelling-wave term
+      (induced_charge_net_slip), ≈0.7 µm/s for the fundamental at the
+      Model-3 drive. Both corrections tighten the falsification; no
+      conclusion reverses.
 
 Usage
 -----
@@ -635,8 +646,10 @@ def conduction_limited_alpha(
     The physically consistent small-signal coupling α = E∥ / (V/d) (WP §4.1).
 
     Evaluates to ≈1.8×10⁻⁴ at the Model-3 design point — numerically the
-    §1.3 two-capacitor divider (≈1.96×10⁻⁴), because both express the same
-    physics: current-limited charging of a blocked interface. The Model-3
+    §1.3 two-capacitor divider (≈1.96×10⁻⁴). That agreement is a coincidence
+    of seawater at 2 MHz, not an identity (v2.1 item A2): the divider is a
+    frequency-independent capacitance ratio, this is a tangential-field
+    ratio that falls as 1/σ (ratio 0.94 here, 9–11 in fresh water). The Model-3
     default α = 0.005 (`tuned_performance`) exceeds this ~27× with no
     identified mechanism; it is retained only to reproduce the historical
     v1.2 model.
@@ -657,12 +670,48 @@ def smoluchowski_slip(
     """
     Smoluchowski electro-osmotic slip v_eo = ε₀ ε_r |ζ| E∥ / µ  [m s⁻¹].
 
-    At the conduction-limited field (≈2 kV/m) this gives ≈40 µm/s — the
-    consistent slip of WP §4.1, versus the ≈21 mm/s unscreened estimate of
-    the original proposal. (ζ = 30 mV is itself a dilute-solution value;
-    at 0.6 M it compresses further, WP §4.1 / ref [15].)
+    At the conduction-limited field (≈2 kV/m) this gives ≈40 µm/s, versus
+    the ≈21 mm/s unscreened estimate of the original proposal. (ζ = 30 mV
+    is itself a dilute-solution value; at 0.6 M it compresses further,
+    WP §4.1 / ref [15].)
+
+    v2.1 erratum (E2): with the native ζ this is the AMPLITUDE of an
+    oscillating slip. Behind a blocking coating no direct current enters
+    the liquid, so the time average of E∥ — and of this term — is zero.
+    The net slip is `induced_charge_net_slip`.
     """
     return EPSILON_0 * eps_r * abs(zeta_V) * e_parallel / viscosity
+
+
+# WP §1.3 two-capacitor divider C_diel / (C_diel + C_dl) for the 500 nm Ta₂O₅
+# stack: the share of the drive voltage that appears across the diffuse layer.
+COUPLING_DIVIDER_TA2O5 : float = 1.95e-4
+
+
+def induced_charge_net_slip(
+    drive_voltage_V : float = 5.31,    # historical Model-3 solved drive (model-internal)
+    e_parallel      : float | None = None,
+    divider         : float = COUPLING_DIVIDER_TA2O5,
+    eps_r           : float = EPSILON_R_WATER,
+    viscosity       : float = VISCOSITY_WATER,
+) -> float:
+    """
+    Net (time-averaged) slip of the travelling wave behind a blocking
+    coating, ⟨u⟩ = ½ (ε₀ ε_r / µ) ζ_ind E∥  [m s⁻¹] (WP v2.1, erratum E2).
+
+    ζ_ind = V · divider is the diffuse-layer potential the drive itself
+    induces (≈1.0 mV at 5.31 V); it oscillates in phase with the
+    conduction-limited field, so their product has a non-zero mean — the
+    quadratic zero mode of WP refs [1, 5]. Fundamental only: ≈0.7 µm/s at
+    the Model-3 point (the sawtooth's harmonics raise it to at most
+    ≈2 µm/s). It scales as V², not V.
+    """
+    if drive_voltage_V <= 0 or divider <= 0:
+        raise ValueError("drive_voltage_V and divider must be > 0")
+    if e_parallel is None:
+        e_parallel = conduction_limited_field()
+    zeta_induced = drive_voltage_V * divider
+    return 0.5 * EPSILON_0 * eps_r * zeta_induced * e_parallel / viscosity
 
 
 def peclet_number(
@@ -673,9 +722,10 @@ def peclet_number(
     """
     Interfacial Péclet number Pe = v_eo · L / D (WP §4.2).
 
-    At the consistent slip (≈40 µm/s) Pe ≈ 0.12 < 1: thermal diffusion
+    At the slip amplitude (≈40 µm/s) Pe ≈ 0.12 < 1: thermal diffusion
     dominates the directed transport, inverting the Pe ≈ 65 deterministic-
-    control validation of the original proposal.
+    control validation of the original proposal. At the net slip of the
+    v2.1 erratum (≈0.7 µm/s) Pe ≈ 2×10⁻³ — the same conclusion, more so.
     """
     return v_eo * gap_m / diffusivity
 
@@ -706,25 +756,42 @@ def deliverable_thrust_underway(
 
     At U = 10 m/s and the model's own optimistic (unscreened) slip of
     21 mm/s this is ≈0.45 N m⁻² — ~100× below the withdrawn 50 N m⁻²
-    design target; at the conduction-consistent slip it is ~10⁻³ N m⁻².
+    design target; at the ≈40 µm/s slip amplitude it is ~10⁻³ N m⁻², and
+    at the net slip of the v2.1 erratum (≈0.7 µm/s) ~10⁻⁵ N m⁻².
+
+    This is the first-order relief, valid for v_slip ≪ U. The exact relief
+    is ½ c_f ρ [U² − (U − v_slip)²]; see `conveyor_belt_ceiling`.
     """
     c_f = ittc57_friction_coefficient(vessel_speed_m_s, hull_length_m)
     return c_f * rho * vessel_speed_m_s * v_slip_m_s
 
 
-def conveyor_belt_ceiling(v_slip_m_s: float) -> float:
+def conveyor_belt_ceiling(v_slip_m_s: float, other_drag_ratio: float = 0.0) -> float:
     """
-    Conveyor-belt speed ceiling U_max ≈ 2 · v_slip (WP §4.4.4, corollary 1).
+    Conveyor-belt speed ceiling U_max = v_slip (WP §4.4.4, corollary 1, as
+    corrected by the v2.1 erratum, item E1).
 
-    Self-propulsion equilibrium of a slip-surface propulsor — skin-friction
-    drag ½ c_f ρ U² balancing slip thrust c_f ρ U v_slip — gives a maximum
-    speed independent of hull area and friction coefficient. At the model's
-    optimistic slip: ≈4 cm/s, the scale of the only EO-propelled vehicle in
-    the literature (Hansen et al. 2020: 2.2 cm/s).
+    A wall that drives the adjacent water backward at v_slip sees the
+    stream at the relative speed U − v_slip, so its shear is
+    ½ c_f ρ (U − v_slip)|U − v_slip|: drag above v_slip, zero at v_slip,
+    thrust only below it. A pure slip surface therefore self-propels at
+    U = v_slip, independent of hull area and friction coefficient. v2.0
+    balanced the full drag against the first-order relief c_f ρ U v_slip
+    and obtained 2·v_slip; the dropped term is a quarter of the drag there.
+
+    `other_drag_ratio` φ is any resistance the slip does not relieve (form,
+    wave, appendage) as a fraction of skin friction at equal speed; it
+    lowers the ceiling to v_slip / (1 + √φ).
+
+    At the model's optimistic slip: ≈2 cm/s. The domain is external slip
+    surfaces; a ducted electro-osmotic thruster such as Hansen et al.
+    (2020, 2.2 cm/s) is a different machine and is not bound by it.
     """
     if v_slip_m_s < 0:
         raise ValueError("v_slip_m_s must be >= 0")
-    return 2.0 * v_slip_m_s
+    if other_drag_ratio < 0:
+        raise ValueError("other_drag_ratio must be >= 0")
+    return v_slip_m_s / (1.0 + math.sqrt(other_drag_ratio))
 
 
 # ---------------------------------------------------------------------------
